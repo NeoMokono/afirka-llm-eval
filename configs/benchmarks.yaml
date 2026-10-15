@@ -1,0 +1,362 @@
+# Benchmark registry: verified dataset facts and protocol defaults. One entry per benchmark.
+#
+# Dataset facts (identifier, pinned revision, licence, languages, split sizes, labels) were read from the
+# Hugging Face Hub and the data files themselves on the `verified` date. Re-check any time with
+#   python -m eval.verify
+# `revision` is a dataset commit SHA; every result records it, so a moved dataset is detectable.
+# `languages` maps this repo's canonical language code to the dataset's own code, and lists only what the
+# dataset actually ships (African languages, plus eng/fra references where present).
+# `shots` is the default few-shot count (override with --shots). `expected_n` is what `eval.verify` asserts.
+# `status: implemented` means: loads the real files, renders prompts, scores, and has tests.
+
+benchmarks:
+  afrimmlu:
+    title: AfriMMLU
+    status: implemented
+    verified: '2026-10-15'
+    dataset: masakhane/afrimmlu
+    revision: 96f247619673906ae4c321a3232afc67b98ea57e
+    license: apache-2.0 (HF dataset card)
+    source: https://huggingface.co/datasets/masakhane/afrimmlu
+    paper: 'IrokoBench: A New Benchmark for African Languages in the Age of Large Language Models (Adelani et al.,
+      2024), arXiv:2406.03368'
+    capability: Knowledge, multiple-choice QA over 5 MMLU subjects (elementary mathematics, high-school geography,
+      high-school microeconomics, international law, global facts; 100 questions each)
+    eval_split: test
+    fewshot_split: dev
+    shots: 0
+    primary_metric: accuracy
+    metrics: [accuracy]
+    method: 0-shot; the answer letter A-D is chosen by log-likelihood (no generation)
+    languages: {amh: amh, eng: eng, ewe: ewe, fra: fra, hau: hau, ibo: ibo, kin: kin, lin: lin, lug: lug, orm: orm,
+      sna: sna, sot: sot, swa: swa, twi: twi, wol: wol, xho: xho, yor: yor, zul: zul}
+    expected_n: {test: 500, dev: 25, val: 83}
+    notes:
+    - 'TSV with fields question, choices (a Python-list string), answer (A-D), subject. Parsed with the csv module:
+      fields contain quotes and embedded newlines, so line counts differ from row counts.'
+    - 'Parallel across languages: item i is the same question everywhere, and the answer-letter distribution is
+      identical in every language (A 103, B 129, C 138, D 130 of 500).'
+    limitations:
+    - 'Letter distribution is skewed (A is 20.6%, C is 27.6%): a position-biased model scores above the 25% chance
+      level without knowing anything, so each result stores the majority-class rate.'
+    - '500 questions per language: a single accuracy has a 95% interval of about +-4.4 points at 50%.'
+    - 'Five subjects only: not a general knowledge benchmark.'
+    deviations_from_official:
+    - IrokoBench reports the best of five prompt templates per model; this repo uses one fixed English template
+      for every model.
+    contamination: Translations of MMLU test items. English MMLU is public and widely present in pretraining corpora
+      and the translated files are public on the Hub. No contamination audit has been run.
+  afrixnli:
+    title: AfriXNLI
+    status: implemented
+    verified: '2026-10-15'
+    dataset: masakhane/afrixnli
+    revision: e3ca06b30f3e7af2a86f6c8609ea76fee326bc56
+    license: apache-2.0 (HF dataset card)
+    source: https://huggingface.co/datasets/masakhane/afrixnli
+    paper: 'IrokoBench: A New Benchmark for African Languages in the Age of Large Language Models (Adelani et al.,
+      2024), arXiv:2406.03368'
+    capability: Natural language inference (entailment / neutral / contradiction)
+    eval_split: test
+    fewshot_split: dev
+    shots: 0
+    primary_metric: accuracy
+    metrics: [accuracy, macro_f1]
+    method: 0-shot; the label word is chosen by log-likelihood
+    languages: {amh: amh, eng: eng, ewe: ewe, fra: fra, hau: hau, ibo: ibo, kin: kin, lin: lin, lug: lug, orm: orm,
+      sna: sna, sot: sot, swa: swa, twi: twi, wol: wol, xho: xho, yor: yor, zul: zul}
+    expected_n: {test: 600, dev: 450}
+    notes:
+    - 'Fields premise, hypothesis, label (0 entailment, 1 neutral, 2 contradiction per the dataset card; spot-checked
+      against an English XNLI example). Classes are exactly balanced: 200 per class per language.'
+    limitations:
+    - Summed token log-probabilities mildly disadvantage multi-token labels for non-chat models.
+    - '600 examples per language: 95% interval about +-4 points at 50%.'
+    deviations_from_official:
+    - IrokoBench reports the best of five prompt templates per model; this repo uses one fixed template.
+    contamination: Translated subset of XNLI (public). No contamination audit has been run.
+  afrimgsm:
+    title: AfriMGSM
+    status: implemented
+    verified: '2026-10-15'
+    dataset: masakhane/afrimgsm
+    revision: 8e4268d2b94941f18f63f694cf48e4ae26fbec65
+    license: apache-2.0 (HF dataset card)
+    source: https://huggingface.co/datasets/masakhane/afrimgsm
+    paper: 'IrokoBench: A New Benchmark for African Languages in the Age of Large Language Models (Adelani et al.,
+      2024), arXiv:2406.03368'
+    capability: Grade-school mathematical reasoning (chain of thought, final numeric answer)
+    eval_split: test
+    fewshot_split: dev
+    shots: 8
+    primary_metric: exact_match
+    metrics: [exact_match]
+    method: 8-shot with the dataset's native-language worked solutions (MGSM convention), greedy generation, exact
+      match on the extracted final number
+    max_new_tokens: 512
+    languages: {amh: amh, eng: eng, ewe: ewe, fra: fra, hau: hau, ibo: ibo, kin: kin, lin: lin, lug: lug, orm: orm,
+      sna: sna, sot: sot, swa: swa, twi: twi, wol: wol, xho: xho, yor: yor, zul: zul, vai: vai}
+    expected_n: {test: 250, dev: 8}
+    notes:
+    - Fields question, answer (worked solution; empty in test), answer_number, equation_solution. The Hub card calls
+      the 8-example file `train`; on disk it is data/<lang>/dev.tsv.
+    - '`vai` (Vai syllabary) is shipped by the dataset and included; it is far outside the coverage of most models.'
+    limitations:
+    - '250 problems per language: very coarse (one problem is 0.4 points).'
+    - Small models usually score near zero in most languages, so differences can sit at the floor.
+    deviations_from_official:
+    - Answer extraction (cue phrase, else last number) is ours; the IrokoBench paper does not specify its parsing.
+    - IrokoBench also evaluates translate-test; only in-language is implemented.
+    contamination: Translations of GSM8K test problems (English source public). No contamination audit has been
+      run.
+  flores200_en2x:
+    title: FLORES-200 English->African
+    status: implemented
+    verified: '2026-10-15'
+    dataset: facebook/flores
+    revision: 71abf77d8b7beb5cfef59898d6b24d92ab7654fc
+    license: 'cc-by-sa-4.0 (HF dataset card). Gated: accept the terms on the Hub and set HF_TOKEN'
+    source: https://huggingface.co/datasets/facebook/flores
+    paper: 'No Language Left Behind: Scaling Human-Centered Machine Translation (NLLB Team, 2022), arXiv:2207.04672'
+    capability: Machine translation, English into the target language
+    eval_split: devtest
+    fewshot_split: dev
+    shots: 0
+    primary_metric: chrf++
+    metrics: [chrf++, bleu, spbleu]
+    method: 0-shot instruction prompt, greedy generation; corpus chrF++ (primary), BLEU and spBLEU
+    direction: en2x
+    english_code: eng_Latn
+    max_new_tokens: 400
+    languages: {afr: afr_Latn, amh: amh_Ethi, ary: ary_Arab, arz: arz_Arab, bam: bam_Latn, bem: bem_Latn, dik: dik_Latn,
+      ewe: ewe_Latn, fon: fon_Latn, fuv: fuv_Latn, hau: hau_Latn, ibo: ibo_Latn, kab: kab_Latn, kam: kam_Latn, kbp: kbp_Latn,
+      kea: kea_Latn, kik: kik_Latn, kin: kin_Latn, kmb: kmb_Latn, kon: kon_Latn, lin: lin_Latn, lua: lua_Latn, lug: lug_Latn,
+      luo: luo_Latn, mos: mos_Latn, nso: nso_Latn, nus: nus_Latn, nya: nya_Latn, orm: gaz_Latn, plt: plt_Latn, run: run_Latn,
+      sag: sag_Latn, sna: sna_Latn, som: som_Latn, sot: sot_Latn, ssw: ssw_Latn, swa: swh_Latn, tir: tir_Ethi, tsn: tsn_Latn,
+      tso: tso_Latn, twi: twi_Latn, umb: umb_Latn, wol: wol_Latn, xho: xho_Latn, yor: yor_Latn, zul: zul_Latn, fra: fra_Latn}
+    expected_n: {devtest: 1012, dev: 997}
+    notes: &id001
+    - Parquet files data/language/<code>/{dev,devtest}-00000-of-00001.parquet with columns id, URL, domain, topic,
+      has_image, has_hyperlink, sentence. Sentences align across languages on `id`.
+    - The FLORES-200 `test` split is hidden by its authors, so devtest is the evaluation split.
+    limitations:
+    - 'BLEU (13a tokenisation) is unreliable for non-Latin scripts and agglutinative languages: read chrF++ first.
+      spBLEU uses the FLORES-200 SentencePiece tokeniser.'
+    - Per the dataset card some FLORES-200 languages were translated from a pivot language (Spanish, French, Russian
+      or Modern Standard Arabic), not from English.
+    - facebook/flores is marked no longer updated. FLORES+ (openlanguagedata/flores_plus) revises some languages,
+      so scores are not interchangeable with FLORES+ results; FLORES+ is not substituted here.
+    deviations_from_official:
+    - 'Generation prompts are ours: FLORES-200 defines data and metrics, not an LLM prompt.'
+    contamination: Sentences come from Wikinews, Wikijunior and Wikivoyage, public text likely seen in pretraining.
+      Belebele passages and SIB-200 sentences are drawn from FLORES-200, so training on FLORES contaminates both.
+      No contamination audit has been run.
+  flores200_x2en:
+    title: FLORES-200 African->English
+    status: implemented
+    verified: '2026-10-15'
+    dataset: facebook/flores
+    revision: 71abf77d8b7beb5cfef59898d6b24d92ab7654fc
+    license: 'cc-by-sa-4.0 (HF dataset card). Gated: accept the terms on the Hub and set HF_TOKEN'
+    source: https://huggingface.co/datasets/facebook/flores
+    paper: 'No Language Left Behind: Scaling Human-Centered Machine Translation (NLLB Team, 2022), arXiv:2207.04672'
+    capability: Machine translation, target language into English
+    eval_split: devtest
+    fewshot_split: dev
+    shots: 0
+    primary_metric: chrf++
+    metrics: [chrf++, bleu, spbleu]
+    method: 0-shot instruction prompt, greedy generation; corpus chrF++ (primary), BLEU and spBLEU
+    direction: x2en
+    english_code: eng_Latn
+    max_new_tokens: 400
+    languages: {afr: afr_Latn, amh: amh_Ethi, ary: ary_Arab, arz: arz_Arab, bam: bam_Latn, bem: bem_Latn, dik: dik_Latn,
+      ewe: ewe_Latn, fon: fon_Latn, fuv: fuv_Latn, hau: hau_Latn, ibo: ibo_Latn, kab: kab_Latn, kam: kam_Latn, kbp: kbp_Latn,
+      kea: kea_Latn, kik: kik_Latn, kin: kin_Latn, kmb: kmb_Latn, kon: kon_Latn, lin: lin_Latn, lua: lua_Latn, lug: lug_Latn,
+      luo: luo_Latn, mos: mos_Latn, nso: nso_Latn, nus: nus_Latn, nya: nya_Latn, orm: gaz_Latn, plt: plt_Latn, run: run_Latn,
+      sag: sag_Latn, sna: sna_Latn, som: som_Latn, sot: sot_Latn, ssw: ssw_Latn, swa: swh_Latn, tir: tir_Ethi, tsn: tsn_Latn,
+      tso: tso_Latn, twi: twi_Latn, umb: umb_Latn, wol: wol_Latn, xho: xho_Latn, yor: yor_Latn, zul: zul_Latn, fra: fra_Latn}
+    expected_n: {devtest: 1012, dev: 997}
+    notes: *id001
+    limitations:
+    - 'BLEU (13a tokenisation) is unreliable for non-Latin scripts and agglutinative languages: read chrF++ first.
+      spBLEU uses the FLORES-200 SentencePiece tokeniser.'
+    - Per the dataset card some FLORES-200 languages were translated from a pivot language (Spanish, French, Russian
+      or Modern Standard Arabic), not from English.
+    - facebook/flores is marked no longer updated. FLORES+ (openlanguagedata/flores_plus) revises some languages,
+      so scores are not interchangeable with FLORES+ results; FLORES+ is not substituted here.
+    - Output is English, so absolute chrF++/BLEU are not comparable with the en2x direction.
+    deviations_from_official:
+    - 'Generation prompts are ours: FLORES-200 defines data and metrics, not an LLM prompt.'
+    contamination: Sentences come from Wikinews, Wikijunior and Wikivoyage, public text likely seen in pretraining.
+      Belebele passages and SIB-200 sentences are drawn from FLORES-200, so training on FLORES contaminates both.
+      No contamination audit has been run.
+  belebele:
+    title: Belebele
+    status: implemented
+    verified: '2026-10-15'
+    dataset: facebook/belebele
+    revision: 7899cdfa4e1e0d733fd77c848e2c273cb1d32be2
+    license: cc-by-sa-4.0 (HF dataset card)
+    source: https://huggingface.co/datasets/facebook/belebele
+    paper: 'The Belebele Benchmark: a Parallel Reading Comprehension Dataset in 122 Language Variants (Bandarkar
+      et al., ACL 2024)'
+    capability: Reading comprehension (passage, question, 4 answer options)
+    eval_split: test
+    fewshot_split: null
+    shots: 0
+    primary_metric: accuracy
+    metrics: [accuracy]
+    method: 0-shot; the answer letter A-D is chosen by log-likelihood
+    languages: {afr: afr_Latn, amh: amh_Ethi, ary: ary_Arab, arz: arz_Arab, bam: bam_Latn, fuv: fuv_Latn, hau: hau_Latn,
+      ibo: ibo_Latn, kea: kea_Latn, kin: kin_Latn, lin: lin_Latn, lug: lug_Latn, luo: luo_Latn, nso: nso_Latn, nya: nya_Latn,
+      orm: gaz_Latn, plt: plt_Latn, sna: sna_Latn, som: som_Latn, sot: sot_Latn, ssw: ssw_Latn, swa: swh_Latn, tir: tir_Ethi,
+      tsn: tsn_Latn, tso: tso_Latn, wol: wol_Latn, xho: xho_Latn, yor: yor_Latn, zul: zul_Latn, eng: eng_Latn, fra: fra_Latn}
+    expected_n: {test: 900}
+    notes:
+    - data/<code>.jsonl, a single split of 900 questions over 488 passages. Fields flores_passage, question, mc_answer1-4,
+      correct_answer_num ('1'-'4'), link, question_number. Fully parallel across languages.
+    limitations:
+    - 'The correct-answer distribution is not uniform (zul: option 1 206, 2 251, 3 246, 4 197 of 900) and is the
+      same in every language; each result stores the majority-class rate.'
+    - 'Few-shot is not implemented: only a test split exists and the official few-shot settings take examples from
+      other datasets.'
+    deviations_from_official:
+    - The instruction follows the dataset card's description (output the letter A-D); it is not copied from a verified
+      official template.
+    contamination: Passages are FLORES-200 text (public Wikimedia). Overlaps with the FLORES-200 and SIB-200 sources.
+      No contamination audit has been run.
+  injongo_intent:
+    title: INJONGO intent detection
+    status: implemented
+    verified: '2026-10-15'
+    dataset: masakhane/InjongoIntent
+    revision: fe4be3882a1614161dfe231ec793197bb74f4b44
+    license: 'apache-2.0 on the HF dataset card, CC BY 4.0 in the paper: unresolved, confirm before redistributing'
+    source: https://huggingface.co/datasets/masakhane/InjongoIntent
+    paper: 'INJONGO: A Multicultural Intent Detection and Slot-filling Dataset for 16 African Languages (Yu et al.,
+      ACL 2025), arXiv:2502.09814'
+    capability: Intent detection, 40 intents over banking, home, travel, utility and kitchen & dining
+    eval_split: test
+    fewshot_split: train
+    shots: 0
+    primary_metric: accuracy
+    metrics: [accuracy]
+    method: 0-shot generation of the intent name; exact match after normalisation
+    max_new_tokens: 24
+    intents: [alarm, balance, bill_balance, book_flight, book_hotel, calendar_update, cancel_reservation, car_rental,
+      confirm_reservation, cook_time, exchange_rate, food_last, freeze_account, ingredients_list, interest_rate,
+      international_visa, make_call, meal_suggestion, min_payment, pay_bill, pin_change, play_music, plug_type,
+      recipe, restaurant_reservation, restaurant_reviews, restaurant_suggestion, share_location, shopping_list_update,
+      spending_history, text, time, timezone, transactions, transfer, translate, travel_notification, travel_suggestion,
+      update_playlist, weather]
+    languages: {amh: amh, eng: eng, ewe: ewe, hau: hau, ibo: ibo, kin: kin, lin: lin, lug: lug, orm: orm, sna: sna,
+      sot: sot, swa: swa, twi: twi, wol: wol, xho: xho, yor: yor, zul: zul}
+    expected_n: {test: 640, test_eng: 622, test_wol: 638, train: 2240, train_eng: 1779}
+    notes:
+    - 'JSONL per language with intent, text, spans (byte offsets), target (''LABEL: value $$ ...'') and example_id.
+      The Hub README is an unedited GSM8K template and documents none of this: the schema here was read from the
+      data and the paper.'
+    - 'Test sets are intent-balanced: 16 utterances per intent per language.'
+    - '`eng` is NOT an English-native subset: it holds English translations of utterances collected in the 16 languages
+      (an extra `raw` field keeps the original). Its train file (1779 rows) contains all 622 of its test utterances,
+      so English few-shot examples exclude any text that also appears in the test set.'
+    - '`example_id` is NOT unique: outside `eng` each language has only 16 distinct values over its 640 test rows
+      (40 rows share one id). This repo''s example ids are row positions and the source id is kept as `source_example_id`.'
+    - The 40 intent names and 23 slot labels were counted from the test files and match the paper.
+    limitations:
+    - 640 test utterances per language (622 eng, 638 wol), 16 per intent.
+    - Licence inconsistency (above).
+    - Anything trained on the Hub's eng/train has seen eng/test.
+    deviations_from_official:
+    - The official LLM evaluation averages five paraphrased prompts at temperature 0.5; this repo uses one fixed
+      prompt and greedy decoding.
+    - Output normalisation (lowercase, strip, whole-token match) is ours; the official post-processing was not verified.
+    contamination: Utterances were written for the paper (2025) and are public on the Hub and GitHub. The paper
+      describes a component derived from CLINC (public). No contamination audit has been run.
+  injongo_slots:
+    title: INJONGO slot filling
+    status: implemented
+    verified: '2026-10-15'
+    dataset: masakhane/InjongoIntent
+    revision: fe4be3882a1614161dfe231ec793197bb74f4b44
+    license: 'apache-2.0 on the HF dataset card, CC BY 4.0 in the paper: unresolved, confirm before redistributing'
+    source: https://huggingface.co/datasets/masakhane/InjongoIntent
+    paper: 'INJONGO: A Multicultural Intent Detection and Slot-filling Dataset for 16 African Languages (Yu et al.,
+      ACL 2025), arXiv:2502.09814'
+    capability: 'Slot filling over 23 slot types, generated as ''LABEL: value $$ LABEL: value'''
+    eval_split: test
+    fewshot_split: train
+    shots: 5
+    primary_metric: slot_f1
+    metrics: [slot_f1, slot_f1_colon_safe, exact_match]
+    method: 5-shot generation (seeded train examples with distinct intents); micro span-F1 with the official parser
+    max_new_tokens: 160
+    slot_labels: [ACCOUNT_TYPE, ARTIST_NAME, BANK_NAME, BILL_TYPE, CALENDAR_EVENT, CITY_OR_PROVINCE, COUNTRY, CURRENCY,
+      DATE, DISH_OR_FOOD, HOTEL_NAME, LANGUAGE_NAME, MEAL_PERIOD, MONEY, MUSIC_GENRE, NUMBER, PAYMENT_COMPANY, PERSONAL_NAME,
+      PLACE_NAME, RESTAURANT_NAME, SHOPPING_ITEM, SONG_NAME, TIME]
+    languages: {amh: amh, eng: eng, ewe: ewe, hau: hau, ibo: ibo, kin: kin, lin: lin, lug: lug, orm: orm, sna: sna,
+      sot: sot, swa: swa, twi: twi, wol: wol, xho: xho, yor: yor, zul: zul}
+    expected_n: {test: 640, test_eng: 622, test_wol: 638, train: 2240, train_eng: 1779}
+    notes:
+    - 'JSONL per language with intent, text, spans (byte offsets), target (''LABEL: value $$ ...'') and example_id.
+      The Hub README is an unedited GSM8K template and documents none of this: the schema here was read from the
+      data and the paper.'
+    - Gold is the `target` string. Between 7% (twi) and 43% (sot) of test utterances have no slots (empty target)
+      and are scored as 'predict nothing'.
+    - The official span_f1 parser (McGill-NLP/Injongo src/mlds/metrics.py, copied from XTREME-UP) splits on every
+      ':' and silently drops values containing one. In the test sets that removes 67 of 13,733 gold pairs (0.5%).
+      slot_f1 reproduces the official behaviour; slot_f1_colon_safe keeps those pairs.
+    - '`eng` is NOT an English-native subset: it holds English translations of utterances collected in the 16 languages
+      (an extra `raw` field keeps the original). Its train file (1779 rows) contains all 622 of its test utterances,
+      so English few-shot examples exclude any text that also appears in the test set.'
+    - '`example_id` is NOT unique: outside `eng` each language has only 16 distinct values over its 640 test rows
+      (40 rows share one id). This repo''s example ids are row positions and the source id is kept as `source_example_id`.'
+    - The 40 intent names and 23 slot labels were counted from the test files and match the paper.
+    limitations:
+    - Shots default to 5 because zero-shot slot filling is near the floor for small models; the official few-shot
+      sets (5 by domain, one per intent, 4) are not reproduced.
+    - Same licence and `eng` caveats as injongo_intent.
+    deviations_from_official:
+    - 'Output format is the dataset''s own ''LABEL: value $$ ...''; the official prompts ask for ''LABEL value $$
+      ...'' and convert afterwards.'
+    - One fixed prompt and greedy decoding instead of five prompts at temperature 0.5.
+    contamination: Same as injongo_intent.
+  sib200:
+    title: SIB-200
+    status: implemented
+    verified: '2026-10-15'
+    dataset: Davlan/sib200
+    revision: 38977a667f6fc264d5c26ec57a01e16db040b358
+    license: cc-by-sa-4.0 (HF dataset card)
+    source: https://huggingface.co/datasets/Davlan/sib200
+    paper: 'SIB-200: A Simple, Inclusive, and Big Evaluation Dataset for Topic Classification in 200+ Languages
+      and Dialects (Adelani et al., 2023), arXiv:2309.07445'
+    capability: Topic classification of sentences into 7 categories
+    eval_split: test
+    fewshot_split: train
+    shots: 0
+    primary_metric: accuracy
+    metrics: [accuracy, macro_f1]
+    method: 0-shot; the category name is chosen by log-likelihood; accuracy and macro-F1
+    labels: [science/technology, travel, politics, sports, health, entertainment, geography]
+    languages: {afr: afr_Latn, amh: amh_Ethi, ary: ary_Arab, arz: arz_Arab, bam: bam_Latn, bem: bem_Latn, dik: dik_Latn,
+      ewe: ewe_Latn, fon: fon_Latn, fuv: fuv_Latn, hau: hau_Latn, ibo: ibo_Latn, kab: kab_Latn, kam: kam_Latn, kbp: kbp_Latn,
+      kea: kea_Latn, kik: kik_Latn, kin: kin_Latn, kmb: kmb_Latn, kon: kon_Latn, lin: lin_Latn, lua: lua_Latn, lug: lug_Latn,
+      luo: luo_Latn, mos: mos_Latn, nso: nso_Latn, nus: nus_Latn, nya: nya_Latn, orm: gaz_Latn, plt: plt_Latn, run: run_Latn,
+      sag: sag_Latn, sna: sna_Latn, som: som_Latn, sot: sot_Latn, ssw: ssw_Latn, swa: swh_Latn, tir: tir_Ethi, tsn: tsn_Latn,
+      tso: tso_Latn, twi: twi_Latn, umb: umb_Latn, wol: wol_Latn, xho: xho_Latn, yor: yor_Latn, zul: zul_Latn, eng: eng_Latn,
+      fra: fra_Latn}
+    expected_n: {test: 204, dev: 99, train: 701}
+    notes:
+    - data/<code>/{train,dev,test}.tsv with index_id, category, text; labels.txt lists the 7 categories. Sentences
+      are FLORES-200 sentences, parallel across languages on index_id.
+    limitations:
+    - 'Test labels are imbalanced (science/technology 51, travel 40, politics 30, sports 25, health 22, entertainment
+      19, geography 17 of 204): the majority-class rate is 25%, so read macro-F1 and that rate, not the 14% uniform
+      chance alone.'
+    - '204 test sentences per language: coarse, wide intervals.'
+    deviations_from_official:
+    - The paper evaluates fine-tuned encoders and in-context LLMs with its own prompts; this repo's prompt is ours.
+    contamination: Sentences are FLORES-200 text; training on FLORES overlaps with this test set. No contamination
+      audit has been run.

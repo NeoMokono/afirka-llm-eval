@@ -1,0 +1,80 @@
+# Model registry. Add models here; no source change is needed.
+#
+# Keys per model:
+#   type        hf (Transformers, default) | mock (plumbing only, scores are meaningless)
+#   model       HF repo id or local path of the (base) model. ~ and $VARS are expanded.
+#   revision    commit SHA of a hub model. Pin it: results record it, and a floating branch would
+#               silently change what "the base model" means.
+#   adapter     optional local PEFT/LoRA directory applied on top of `model` (verified tensor by
+#               tensor after loading). merge_adapter: true merges it into the weights.
+#   chat        auto (use the tokenizer's chat template if it has one) | true | false
+#   system_prompt, chat_template_kwargs   passed to the chat template
+#   dtype, batch_size, max_length         inference settings (recorded in every run)
+#   trust_remote_code   false unless a checkpoint genuinely needs custom code (read it first)
+#   role, description, training, deviations, license, languages_note   free-text metadata.
+#       `deviations` is where you record any way this model's protocol differs from the others
+#       (different template, reasoning mode, ...); it is copied into every run's run.json.
+#
+# Controlled comparison: give base and SFT the same chat/system/dtype settings. They share the same
+# tokenizer and chat template when the SFT is a LoRA on the base, which is the case below.
+
+models:
+  mock:
+    type: mock
+    description: >-
+      Plumbing test only: pseudo-random scores. Everything it writes is flagged synthetic, and
+      eval.compare refuses to compare synthetic runs unless --allow-synthetic is given.
+
+  # ---- baseline: the instruction-tuned model the SFT adapter was trained from -------------------
+  gemma-4-e2b-it:
+    role: base
+    model: google/gemma-4-E2B-it
+    revision: 3e22461f65e89153144f8adb70e3b8c2cc9845a7
+    chat: auto
+    dtype: bfloat16
+    batch_size: 16
+    license: apache-2.0 (HF model card)
+    description: Gemma-4-E2B-it. Parent of the LoRA SFT checkpoints below. ~10 GB in bf16.
+
+  # ---- candidate: LoRA SFT checkpoint on that base ------------------------------------------------
+  # Found locally at ~/_models/afrigemma-sft-top40-gold (LoRA r=16, step 6499 = final of 3 epochs,
+  # base_model_name_or_path = google/gemma-4-E2B-it). Check that this is the Afirka SFT checkpoint
+  # you mean, and point `adapter` at it. Step 1999/3999/5999 sit next to it for training-curve work.
+  afirka-sft:
+    role: sft
+    model: google/gemma-4-E2B-it
+    revision: 3e22461f65e89153144f8adb70e3b8c2cc9845a7
+    adapter: ~/_models/afrigemma-sft-top40-gold/checkpoints/epoch_3_step_6499/model
+    chat: auto
+    dtype: bfloat16
+    batch_size: 16
+    description: LoRA r=16 on Gemma-4-E2B-it, step 6499.
+    training:
+      note: >-
+        Training loss/perplexity are experiment metadata only and are never used to rank
+        checkpoints here. Link the W&B run or paste final values if you want them kept with results.
+
+  # ---- external reference: smoke-tested only --------------------------------------------------------
+  # Nemotron-Nano-9B-v2 officially supports English, German, Spanish, French, Italian, Japanese
+  # (and a few others per its card), and no African language. Use it as an English/French
+  # reference (the `eng`, `fra` rows), not as a competitor on the African languages: a low score
+  # there says "unsupported language", not "weaker model". Licence: NVIDIA Open Model License
+  # (read it before redistributing outputs).
+  # Integration check done: loads with transformers' native NemotronH class (no remote code) and ran
+  # afrimmlu/afrixnli/sib200 (eng, fra) and injongo_intent (eng), 12 examples each, with the
+  # reasoning mode off (the `/no_think` system prompt makes its template emit an empty <think></think>).
+  # NOT run: generation-heavy benchmarks (FLORES, AfriMGSM, slots) and anything at full size. The
+  # optional mamba_ssm/causal_conv1d kernels were absent, so it ran on slow reference code. ~18 GB bf16.
+  nemotron-nano-9b-v2:
+    role: external
+    model: nvidia/NVIDIA-Nemotron-Nano-9B-v2
+    revision: 6533e8de2c68e4536bf7c411d7a3ce5734111476
+    chat: auto
+    system_prompt: /no_think
+    dtype: bfloat16
+    batch_size: 8
+    license: NVIDIA Open Model License
+    languages_note: No African languages officially supported.
+    deviations: >-
+      Reasoning disabled via the /no_think system prompt (per its model card); the other models
+      get no system prompt. Different tokenizer and chat template. Smoke-tested only (see above).

@@ -1,0 +1,39 @@
+[project]
+name = "afirka-llm-eval"
+version = "0.1.0"
+description = "Lean, reproducible evaluation of Afirka LLM checkpoints on African-language benchmarks."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "huggingface_hub>=0.24",
+    "numpy>=1.24",
+    "pyarrow>=14",   # FLORES-200 is distributed as parquet
+    "pyyaml>=6",
+    "sacrebleu>=2.4",
+    "sentencepiece",  # spBLEU (FLORES-200 tokeniser) used next to BLEU and chrF++
+]
+
+[project.optional-dependencies]
+# Real inference. Not needed for tests, inspecting results, or comparing results.
+hf = ["torch", "transformers>=5.0", "peft>=0.13", "accelerate", "safetensors"]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "B905"]

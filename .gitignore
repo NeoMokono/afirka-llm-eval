@@ -1,0 +1,19 @@
+.venv/
+.scratch/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Generated outputs: scores and per-example predictions are reproducible from a run directory,
+# not source. Keep only the placeholder.
+results/*
+!results/.gitkeep
+
+# Secrets and weights must never be committed.
+.env
+*.safetensors
+*.bin
+*.gguf
+*.pt
