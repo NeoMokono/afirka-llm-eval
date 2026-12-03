@@ -1,0 +1,456 @@
+# Pinned model set, Afrigemma SFT/eval sprint. Generated 2026-12-03.
+# eval.models loads every hub model at the `sha` below; edit the pin here, nowhere else.
+# INCOMPLETE: tiny-aya-base / tiny-aya-earth smoke tests and all FLORES+ tokens/char (gated dataset,
+# openlanguagedata/flores_plus) need an HF token. null = not measured.
+# peak_gpu_gib: torch max_memory_allocated, load + one forward pass, 19-token input, bf16, one A100 40GB.
+# param_count is the Hub safetensors total (includes vision/audio towers where shipped).
+flores_plus:
+  dataset: openlanguagedata/flores_plus
+  revision: 286d1e920e5ad8cf3a5bbbb5baac111d13d082de
+  split: devtest
+  sentences_per_language: 20
+  status: 'pending: gated'
+models:
+  google/gemma-4-E2B:
+    role: core
+    repo_id: google/gemma-4-E2B
+    resolved_repo_id: google/gemma-4-E2B
+    sha: 433813a669639fd7eaa83155828e9000ed357d53
+    licence: apache-2.0
+    gated: false
+    hf_token_access: not needed (anonymous download ok)
+    param_count: 5123178051
+    last_modified: '2026-11-03 16:10:07+00:00'
+    base_model: null
+    weights_gb: 10.25
+    snapshot_download: true
+    forward_pass: true
+    forward_swahili_mean_nll: 2.543
+    loader:
+      working: AutoModelForCausalLM or AutoModelForImageTextToText (both return Gemma4ForConditionalGeneration)
+      text_only:
+        class: Gemma4ForCausalLM
+        kwargs: 'config=AutoConfig.from_pretrained(repo, revision=sha).get_text_config(), key_mapping={r''^model\.language_model\.'':
+          ''model.''}'
+        verified: 0 missing keys; logits identical to the multimodal class (unused vision/audio weights reported
+          as unexpected)
+    tokenizer_class: GemmaTokenizer
+    vocab_size: 262144
+    tokenizer_len: 262144
+    max_context: 131072
+    chat_template: false
+    bos_token: <bos>
+    bos_token_id: 2
+    eos_token: <eos>
+    eos_token_id: 1
+    pad_token: <pad>
+    pad_token_id: 0
+    generation_config_eos_ids: 1
+    loaded_params_text_only: 4628569344
+    peak_gpu_gib:
+      text_only: 8.66
+      multimodal: 9.56
+    flores_plus_devtest_tokens_per_char:
+      hau: null
+      swa: null
+      zul: null
+      wol: null
+    notes:
+    - No generation_config surprises; tokenizer adds <bos> itself.
+  Qwen/Qwen3.5-4B-Base:
+    role: core
+    repo_id: Qwen/Qwen3.5-4B-Base
+    resolved_repo_id: Qwen/Qwen3.5-4B-Base
+    sha: 1001bb4d826a52d1f399e183466143f4da7b741b
+    licence: apache-2.0
+    gated: false
+    hf_token_access: not needed (anonymous download ok)
+    param_count: 4659865088
+    last_modified: '2026-04-23 11:13:30+00:00'
+    base_model: null
+    weights_gb: 9.32
+    snapshot_download: true
+    forward_pass: true
+    forward_swahili_mean_nll: 3.257
+    loader:
+      working: AutoModelForCausalLM
+      text_only:
+        class: Qwen3_5ForCausalLM (what AutoModelForCausalLM returns)
+        kwargs: null
+        verified: 0 missing keys; logits identical to Qwen3_5ForConditionalGeneration on text input
+    tokenizer_class: Qwen3_5Tokenizer
+    vocab_size: 248320
+    tokenizer_len: 248077
+    max_context: 262144
+    chat_template: true
+    bos_token: null
+    bos_token_id: null
+    eos_token: <|endoftext|>
+    eos_token_id: 248044
+    pad_token: <|endoftext|>
+    pad_token_id: 248044
+    generation_config_eos_ids: null
+    loaded_params_text_only: 4205751296
+    peak_gpu_gib:
+      text_only: 7.93
+      multimodal: 8.56
+    flores_plus_devtest_tokens_per_char:
+      hau: null
+      swa: null
+      zul: null
+      wol: null
+    notes:
+    - 'Ships a chat template although it is a base model: set chat: false for raw-completion eval (eval.models chat:
+      auto would apply it).'
+    - No generation_config.json.
+  McGill-NLP/AfriqueQwen3.5-4B:
+    role: core
+    repo_id: McGill-NLP/AfriqueQwen3.5-4B
+    resolved_repo_id: McGill-NLP/AfriqueQwen3.5-4B
+    sha: 598925a6c8deb9bfc121de1a22419c8e3b6a4d40
+    licence: cc-by-4.0
+    gated: false
+    hf_token_access: not needed (anonymous download ok)
+    param_count: 5174964736
+    last_modified: '2026-06-21 00:33:59+00:00'
+    base_model: Qwen/Qwen3.5-4B-Base
+    weights_gb: 10.35
+    snapshot_download: true
+    forward_pass: true
+    forward_swahili_mean_nll: 2.49
+    loader:
+      working: AutoModelForCausalLM
+      text_only:
+        class: Qwen3_5ForCausalLM (what AutoModelForCausalLM returns)
+        kwargs: null
+        verified: 0 missing keys; logits identical to Qwen3_5ForConditionalGeneration on text input
+    tokenizer_class: Qwen3_5Tokenizer
+    vocab_size: 248320
+    tokenizer_len: 248077
+    max_context: 262144
+    chat_template: true
+    bos_token: null
+    bos_token_id: null
+    eos_token: <|endoftext|>
+    eos_token_id: 248044
+    pad_token: <|endoftext|>
+    pad_token_id: 248044
+    generation_config_eos_ids:
+    - 248044
+    - 248044
+    loaded_params_text_only: 4205751296
+    peak_gpu_gib:
+      text_only: 9.64
+      multimodal: 10.25
+    flores_plus_devtest_tokens_per_char:
+      hau: null
+      swa: null
+      zul: null
+      wol: null
+    card_languages:
+    - af
+    - am
+    - ar
+    - en
+    - fr
+    - ha
+    - ig
+    - mg
+    - ny
+    - om
+    - pt
+    - rw
+    - sn
+    - so
+    - st
+    - sw
+    - ti
+    - tn
+    - xh
+    - yo
+    - zu
+    variant_50langs:
+      repo_id: McGill-NLP/AfriqueQwen3.5-4B-50Langs
+      exists: true
+      pinned: false
+      base_model: Qwen/Qwen3.5-4B-Base
+      card_languages:
+      - af
+      - am
+      - ar
+      - en
+      - fr
+      - ha
+      - ig
+      - mg
+      - ny
+      - om
+      - pt
+      - rw
+      - sn
+      - so
+      - st
+      - sw
+      - ti
+      - tn
+      - xh
+      - yo
+      - zu
+      - rn
+      - lg
+      - ts
+      - ln
+      - ee
+      - wo
+      - sg
+      - ak
+      - tw
+      - kbp
+      - bm
+      - nso
+      - fon
+      - ss
+      - tzm
+      - kab
+      - kea
+      - nqo
+      - mos
+      - kmb
+      - knc
+      - dyu
+      - taq
+      - dik
+      - luo
+      - ff
+      - bem
+      - ki
+      - kam
+      - kg
+      - lua
+    notes:
+    - 'Ships a chat template although it is a base model: set chat: false for raw-completion eval (eval.models chat:
+      auto would apply it).'
+    - File stores lm_head separately but it is identical to the embeddings; loads tied.
+    - Card states 32,768 native context and 16,384 training context; config says 262,144.
+  CohereLabs/tiny-aya-base:
+    role: core
+    repo_id: CohereLabs/tiny-aya-base
+    resolved_repo_id: CohereLabs/tiny-aya-base
+    sha: d62ac17e241c871fc52e9a95d7b0e2615189d7d5
+    licence: cc-by-nc-4.0
+    gated: true
+    hf_token_access: UNVERIFIED (no token available)
+    param_count: 3349227520
+    last_modified: '2026-09-30 13:24:34+00:00'
+    base_model: null
+    weights_gb: 6.7
+    snapshot_download: false
+    forward_pass: false
+    forward_swahili_mean_nll: null
+    loader: null
+    tokenizer_class: null
+    vocab_size: null
+    tokenizer_len: null
+    max_context: null
+    chat_template: null
+    bos_token: null
+    bos_token_id: null
+    eos_token: null
+    eos_token_id: null
+    pad_token: null
+    pad_token_id: null
+    generation_config_eos_ids: null
+    loaded_params_text_only: null
+    peak_gpu_gib: null
+    flores_plus_devtest_tokens_per_char:
+      hau: null
+      swa: null
+      zul: null
+      wol: null
+    notes:
+    - 'Gated (auto). NOT downloaded or smoke-tested: no HF token was available to this session.'
+  google/gemma-4-E2B-it:
+    role: reference
+    repo_id: google/gemma-4-E2B-it
+    resolved_repo_id: google/gemma-4-E2B-it
+    sha: 4adf15748de9e1a0097b6274cee9c15836c41c37
+    licence: apache-2.0
+    gated: false
+    hf_token_access: not needed (anonymous download ok)
+    param_count: 5123178051
+    last_modified: '2026-11-03 16:10:29+00:00'
+    base_model: google/gemma-4-E2B
+    weights_gb: 10.25
+    snapshot_download: true
+    forward_pass: true
+    forward_swahili_mean_nll: 5.413
+    loader:
+      working: AutoModelForCausalLM or AutoModelForImageTextToText (both return Gemma4ForConditionalGeneration)
+      text_only:
+        class: Gemma4ForCausalLM
+        kwargs: 'config=AutoConfig.from_pretrained(repo, revision=sha).get_text_config(), key_mapping={r''^model\.language_model\.'':
+          ''model.''}'
+        verified: 0 missing keys; logits identical to the multimodal class (unused vision/audio weights reported
+          as unexpected)
+    tokenizer_class: GemmaTokenizer
+    vocab_size: 262144
+    tokenizer_len: 262144
+    max_context: 131072
+    chat_template: true
+    bos_token: <bos>
+    bos_token_id: 2
+    eos_token: <eos>
+    eos_token_id: 1
+    pad_token: <pad>
+    pad_token_id: 0
+    generation_config_eos_ids:
+    - 1
+    - 106
+    - 50
+    loaded_params_text_only: 4628569344
+    peak_gpu_gib:
+      text_only: 8.68
+      multimodal: 9.56
+    flores_plus_devtest_tokens_per_char:
+      hau: null
+      swa: null
+      zul: null
+      wol: null
+    notes:
+    - 'Tokenizer does NOT add <bos> to raw text (chat template does). Raw-completion prompts need it prepended:
+      mean NLL on the Swahili sentence is 16.99 without, 5.41 with. eval.models raw mode (chat: false) would miss
+      it.'
+    - Head moved from 3e22461f (used by earlier runs and LoRA adapters here) to this sha; only tokenizer.json differs
+      ('Remediate 233 glitch tokens').
+  Qwen/Qwen3.5-4B:
+    role: reference
+    repo_id: Qwen/Qwen3.5-4B
+    resolved_repo_id: Qwen/Qwen3.5-4B
+    sha: 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a
+    licence: apache-2.0
+    gated: false
+    hf_token_access: not needed (anonymous download ok)
+    param_count: 4659865088
+    last_modified: '2026-03-02 00:52:52+00:00'
+    base_model: Qwen/Qwen3.5-4B-Base
+    weights_gb: 9.32
+    snapshot_download: true
+    forward_pass: true
+    forward_swahili_mean_nll: 2.976
+    loader:
+      working: AutoModelForCausalLM
+      text_only:
+        class: Qwen3_5ForCausalLM (what AutoModelForCausalLM returns)
+        kwargs: null
+        verified: 0 missing keys; logits identical to Qwen3_5ForConditionalGeneration on text input
+    tokenizer_class: Qwen3_5Tokenizer
+    vocab_size: 248320
+    tokenizer_len: 248077
+    max_context: 262144
+    chat_template: true
+    bos_token: null
+    bos_token_id: null
+    eos_token: <|im_end|>
+    eos_token_id: 248046
+    pad_token: <|endoftext|>
+    pad_token_id: 248044
+    generation_config_eos_ids: null
+    loaded_params_text_only: 4205751296
+    peak_gpu_gib:
+      text_only: 7.93
+      multimodal: 8.56
+    flores_plus_devtest_tokens_per_char:
+      hau: null
+      swa: null
+      zul: null
+      wol: null
+    notes:
+    - 'Chat template opens <think> by default: pass enable_thinking: false for non-reasoning eval.'
+    - No generation_config.json.
+  McGill-NLP/AfriqueQwen3.5-4B-Instruct-v2:
+    role: reference
+    repo_id: McGill-NLP/AfriqueQwen3.5-4B-Instruct-v2
+    resolved_repo_id: McGill-NLP/AfriqueQwen3.5-4B-Instruct-v1
+    sha: d9c3c6a67ea313f41cc7b242ab732d8b1bbdeab7
+    licence: cc-by-4.0
+    gated: false
+    hf_token_access: not needed (anonymous download ok)
+    param_count: 4205751296
+    last_modified: '2026-09-18 20:32:55+00:00'
+    base_model: McGill-NLP/AfriqueQwen3.5-4B
+    weights_gb: 8.41
+    snapshot_download: true
+    forward_pass: true
+    forward_swahili_mean_nll: 2.147
+    loader:
+      working: AutoModelForCausalLM
+      text_only:
+        class: Qwen3_5ForCausalLM (what AutoModelForCausalLM returns)
+        kwargs: null
+        verified: 0 missing keys; logits identical to Qwen3_5ForConditionalGeneration on text input
+    tokenizer_class: Qwen3_5Tokenizer
+    vocab_size: 248320
+    tokenizer_len: 248077
+    max_context: 262144
+    chat_template: true
+    bos_token: null
+    bos_token_id: null
+    eos_token: <|im_end|>
+    eos_token_id: 248046
+    pad_token: <|endoftext|>
+    pad_token_id: 248044
+    generation_config_eos_ids:
+    - 248046
+    - 248044
+    - 248044
+    loaded_params_text_only: 4205751296
+    peak_gpu_gib:
+      text_only: 7.89
+      multimodal: null
+    flores_plus_devtest_tokens_per_char:
+      hau: null
+      swa: null
+      zul: null
+      wol: null
+    notes:
+    - 'RENAMED/REDIRECTED: the requested id resolves to McGill-NLP/AfriqueQwen3.5-4B-Instruct-v1, whose card at
+      this sha is titled Instruct-v2. Confirm with McGill that these are the v2 weights.'
+    - 'No vision weights: use the text-only class (the multimodal class leaves 297 vision tensors randomly initialised).'
+    - 'Chat template opens <think> by default: pass enable_thinking: false except for maths (card).'
+  CohereLabs/tiny-aya-earth:
+    role: reference
+    repo_id: CohereLabs/tiny-aya-earth
+    resolved_repo_id: CohereLabs/tiny-aya-earth
+    sha: 87642d58c6bca9c4fe0d6f48a7bc113ffde49e5a
+    licence: cc-by-nc-4.0
+    gated: true
+    hf_token_access: UNVERIFIED (no token available)
+    param_count: 3349227520
+    last_modified: '2026-11-24 03:45:54+00:00'
+    base_model: CohereLabs/tiny-aya-base
+    weights_gb: 6.7
+    snapshot_download: false
+    forward_pass: false
+    forward_swahili_mean_nll: null
+    loader: null
+    tokenizer_class: null
+    vocab_size: null
+    tokenizer_len: null
+    max_context: null
+    chat_template: null
+    bos_token: null
+    bos_token_id: null
+    eos_token: null
+    eos_token_id: null
+    pad_token: null
+    pad_token_id: null
+    generation_config_eos_ids: null
+    loaded_params_text_only: null
+    peak_gpu_gib: null
+    flores_plus_devtest_tokens_per_char:
+      hau: null
+      swa: null
+      zul: null
+      wol: null
+    notes:
+    - 'Gated (auto). NOT downloaded or smoke-tested: no HF token was available to this session.'
