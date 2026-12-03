@@ -1,7 +1,7 @@
 # Pinned model set, Afrigemma SFT/eval sprint. Generated 2026-12-03.
 # eval.models loads every hub model at the `sha` below; edit the pin here, nowhere else.
-# INCOMPLETE: tiny-aya-base / tiny-aya-earth smoke tests and all FLORES+ tokens/char (gated dataset,
-# openlanguagedata/flores_plus) need an HF token. null = not measured.
+# INCOMPLETE: tiny-aya-base / tiny-aya-earth smoke tests and tokens/char: repos refuse the current HF token.
+# null = not measured.
 # peak_gpu_gib: torch max_memory_allocated, load + one forward pass, 19-token input, bf16, one A100 40GB.
 # param_count is the Hub safetensors total (includes vision/audio towers where shipped).
 flores_plus:
@@ -9,7 +9,7 @@ flores_plus:
   revision: 286d1e920e5ad8cf3a5bbbb5baac111d13d082de
   split: devtest
   sentences_per_language: 20
-  status: 'pending: gated'
+  status: 'measured on the first 20 devtest rows, no special tokens (tiny-aya pending: gated)'
 models:
   google/gemma-4-E2B:
     role: core
@@ -51,10 +51,10 @@ models:
       text_only: 8.66
       multimodal: 9.56
     flores_plus_devtest_tokens_per_char:
-      hau: null
-      swa: null
-      zul: null
-      wol: null
+      hau: 0.3365
+      swa: 0.3211
+      zul: 0.3566
+      wol: 0.3662
     notes:
     - No generation_config surprises; tokenizer adds <bos> itself.
   Qwen/Qwen3.5-4B-Base:
@@ -95,10 +95,10 @@ models:
       text_only: 7.93
       multimodal: 8.56
     flores_plus_devtest_tokens_per_char:
-      hau: null
-      swa: null
-      zul: null
-      wol: null
+      hau: 0.3747
+      swa: 0.3603
+      zul: 0.391
+      wol: 0.3818
     notes:
     - 'Ships a chat template although it is a base model: set chat: false for raw-completion eval (eval.models chat:
       auto would apply it).'
@@ -143,10 +143,10 @@ models:
       text_only: 9.64
       multimodal: 10.25
     flores_plus_devtest_tokens_per_char:
-      hau: null
-      swa: null
-      zul: null
-      wol: null
+      hau: 0.3747
+      swa: 0.3603
+      zul: 0.391
+      wol: 0.3818
     card_languages:
     - af
     - am
@@ -239,7 +239,7 @@ models:
     sha: d62ac17e241c871fc52e9a95d7b0e2615189d7d5
     licence: cc-by-nc-4.0
     gated: true
-    hf_token_access: UNVERIFIED (no token available)
+    hf_token_access: 'NO: GatedRepoError with the token logged in on 2026-12-03 (accept the repo terms)'
     param_count: 3349227520
     last_modified: '2026-09-30 13:24:34+00:00'
     base_model: null
@@ -268,7 +268,8 @@ models:
       zul: null
       wol: null
     notes:
-    - 'Gated (auto). NOT downloaded or smoke-tested: no HF token was available to this session.'
+    - 'Gated (auto). NOT downloaded or smoke-tested: the logged-in HF token is refused (terms not accepted for this
+      account/token).'
   google/gemma-4-E2B-it:
     role: reference
     repo_id: google/gemma-4-E2B-it
@@ -312,10 +313,10 @@ models:
       text_only: 8.68
       multimodal: 9.56
     flores_plus_devtest_tokens_per_char:
-      hau: null
-      swa: null
-      zul: null
-      wol: null
+      hau: 0.3365
+      swa: 0.3211
+      zul: 0.3566
+      wol: 0.3662
     notes:
     - 'Tokenizer does NOT add <bos> to raw text (chat template does). Raw-completion prompts need it prepended:
       mean NLL on the Swahili sentence is 16.99 without, 5.41 with. eval.models raw mode (chat: false) would miss
@@ -360,10 +361,10 @@ models:
       text_only: 7.93
       multimodal: 8.56
     flores_plus_devtest_tokens_per_char:
-      hau: null
-      swa: null
-      zul: null
-      wol: null
+      hau: 0.3747
+      swa: 0.3603
+      zul: 0.391
+      wol: 0.3818
     notes:
     - 'Chat template opens <think> by default: pass enable_thinking: false for non-reasoning eval.'
     - No generation_config.json.
@@ -408,10 +409,10 @@ models:
       text_only: 7.89
       multimodal: null
     flores_plus_devtest_tokens_per_char:
-      hau: null
-      swa: null
-      zul: null
-      wol: null
+      hau: 0.3747
+      swa: 0.3603
+      zul: 0.391
+      wol: 0.3818
     notes:
     - 'RENAMED/REDIRECTED: the requested id resolves to McGill-NLP/AfriqueQwen3.5-4B-Instruct-v1, whose card at
       this sha is titled Instruct-v2. Confirm with McGill that these are the v2 weights.'
@@ -424,7 +425,7 @@ models:
     sha: 87642d58c6bca9c4fe0d6f48a7bc113ffde49e5a
     licence: cc-by-nc-4.0
     gated: true
-    hf_token_access: UNVERIFIED (no token available)
+    hf_token_access: 'NO: GatedRepoError with the token logged in on 2026-12-03 (accept the repo terms)'
     param_count: 3349227520
     last_modified: '2026-11-24 03:45:54+00:00'
     base_model: CohereLabs/tiny-aya-base
@@ -453,4 +454,5 @@ models:
       zul: null
       wol: null
     notes:
-    - 'Gated (auto). NOT downloaded or smoke-tested: no HF token was available to this session.'
+    - 'Gated (auto). NOT downloaded or smoke-tested: the logged-in HF token is refused (terms not accepted for this
+      account/token).'
