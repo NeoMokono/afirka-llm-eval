@@ -52,6 +52,28 @@ models:
         Training loss/perplexity are experiment metadata only and are never used to rank
         checkpoints here. Link the W&B run or paste final values if you want them kept with results.
 
+  # ---- candidate: Unsloth QLoRA on AfriInstruct (1,000 steps) -----------------------------------
+  # Downloaded from gs://afrigemma-sg/models/gemma4-e2b-afriinstruct-qlora-1k/final_adapter/ to
+  # ~/_models/afriinstruct-qlora-1k/. Training script: ~/_repos/unsloth/gemma4_e2b_afriinstruct_qlora_full.py.
+  afriinstruct-qlora-1k:
+    role: sft
+    model: google/gemma-4-E2B-it
+    adapter: ~/_models/afriinstruct-qlora-1k/final_adapter
+    chat: auto
+    dtype: bfloat16
+    batch_size: 16
+    description: Unsloth QLoRA r=8 (alpha 8, all language-model attention + MLP) on Gemma-4-E2B-it, 1,000 steps.
+    training:
+      seed: 3407
+      method: QLoRA, r=8, lr 2e-5, effective batch 4 packed sequences of up to 4096 tokens, 1,000 steps
+      data: AfriInstruct, 220k sampled conversations (gs://afrigemma-sg/datasets/models/afriinstruct-gemma4-e2b-qlora-220k-4096/)
+    deviations: >-
+      Trained on the 4-bit base unsloth/gemma-4-E2B-it-unsloth-bnb-4bit (revision 0ae102ac...) and
+      evaluated here on the bf16 google/gemma-4-E2B-it, the same base as the other models, because
+      bitsandbytes is not installed. The adapter was never trained against bf16 weights, so scores
+      may differ slightly from what the 4-bit model would give. The adapter ships its own chat
+      template (unsloth `gemma-4`); it renders a plain user turn identically to the base template.
+
   # ---- external reference: smoke-tested only --------------------------------------------------------
   # Nemotron-Nano-9B-v2 officially supports English, German, Spanish, French, Italian, Japanese
   # (and a few others per its card), and no African language. Use it as an English/French
