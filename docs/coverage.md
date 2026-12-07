@@ -73,6 +73,20 @@ used 10 of the 14 (amh, hau, ibo, kin, sna, swa, wol, xho, yor, zul); **lin, lug
 fully covered but appear in no run in this repo** (the
 `pilot-zul-eng` run covers zul and eng only).
 
+### Running the 14
+
+The list is the `full-coverage-14` set in `configs/language_sets.yaml`. A test fails if any
+benchmark stops shipping one of the languages.
+
+```bash
+python -m eval.runner --model gemma-4-e2b-it afirka-sft --language-set full-coverage-14 --run-id full14-1
+python -m eval.runner --model afirka-sft --language-set full-coverage-14 --run-id full14-1 --resume   # after an interruption
+python -m eval.compare --baseline gemma-4-e2b-it --candidate afirka-sft --run full14-1 --by-language
+```
+
+Wall time, scaled from the isiZulu timings in the README (one A100, all nine benchmarks): about
+7.5 h for the base model and 15.5 h for the SFT LoRA. Add `--limit 50` for a quick pass first.
+
 ### How "sufficient" is judged
 
 The yardstick is the 95% confidence interval of one score, worst case (accuracy 50%):

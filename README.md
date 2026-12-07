@@ -71,7 +71,8 @@ python -m eval.runner --model gemma-4-e2b-it afirka-sft --run-id baseline-1
 python -m eval.runner --model afirka-sft --run-id baseline-1 --resume      # continue after an interruption
 ```
 
-Useful flags: `--languages zul xho eng`, `--shots 0` or `--shots afrimgsm=4`, `--seed`,
+Useful flags: `--languages zul xho eng` or `--language-set full-coverage-14` (the 14 languages every
+benchmark ships; sets live in `configs/language_sets.yaml`), `--shots 0` or `--shots afrimgsm=4`, `--seed`,
 `--no-predictions`, `--data-root DIR` (offline dataset mirror). A failed language is recorded and
 the run continues; the exit code is non-zero if any unit failed. A run id is never overwritten
 without `--resume`.

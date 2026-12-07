@@ -1,6 +1,7 @@
 """Evaluation runner.
 
   python -m eval.runner --model afirka-sft --benchmarks afrimmlu --languages zul xho --limit 50
+  python -m eval.runner --model gemma-4-e2b-it --language-set full-coverage-14
 
 Coordinates model and benchmark adapters and writes results. One unit of work is a
 (model, benchmark, language); a failed unit is recorded and the run continues, so one gated
@@ -15,6 +16,8 @@ import time
 import traceback
 from pathlib import Path
 from typing import Any
+
+import yaml
 
 from eval import __version__
 from eval.benchmarks import (
@@ -102,7 +105,8 @@ def run_model(model_name: str, model_spec: dict[str, Any], args: argparse.Namesp
         "started_utc": prior["started_utc"] if prior else utc_now(), "finished_utc": None,
         "heartbeat_utc": utc_now(), "command": "python -m eval.runner " + " ".join(sys.argv[1:]), "eval_version": __version__,
         "git": git_info(), "metric_signatures": metric_signatures(),
-        "settings": {"benchmarks": args.benchmarks, "languages": args.languages, "limit": args.limit,
+        "settings": {"benchmarks": args.benchmarks, "languages": args.languages,
+                     "language_set": args.language_set, "limit": args.limit,
                      "shots": args.shots, "seed": args.seed,
                      "save_predictions": not args.no_predictions,
                      "decoding": "greedy (no sampling); choice tasks are scored, not generated",
@@ -235,6 +239,11 @@ def _run_benchmark(bname: str, model: ModelAdapter, meta: dict[str, Any], run_di
     return ok
 
 
+def load_language_sets(path: str | Path) -> dict[str, list[str]]:
+    with open(path, encoding="utf-8") as f:
+        return yaml.safe_load(f)["language_sets"]
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="python -m eval.runner", description=__doc__.split("\n\n")[1] if __doc__ else "")
     p.add_argument("--model", nargs="+", required=True, help="model names from the models config")
@@ -242,6 +251,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help=f"benchmark names or 'all' ({', '.join(BENCHMARK_NAMES)})")
     p.add_argument("--languages", nargs="+", default=["all"],
                    help="language codes, or 'all' (every language each benchmark ships)")
+    p.add_argument("--language-set", default=None,
+                   help="named language list from --language-sets-config, instead of --languages")
+    p.add_argument("--language-sets-config", default="configs/language_sets.yaml")
     p.add_argument("--limit", type=int, default=None, help="seeded random subset per language (debug/smoke)")
     p.add_argument("--shots", nargs="+", default=None, metavar="N|BENCH=N",
                    help="override few-shot count: one integer for all, and/or BENCH=N pairs")
@@ -260,6 +272,15 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     args.run_id = args.run_id or time.strftime("%Y%m%d-%H%M%S", time.gmtime())
+    if args.language_set:
+        if args.languages != ["all"]:
+            print("give --languages or --language-set, not both", file=sys.stderr)
+            return 2
+        sets = load_language_sets(args.language_sets_config)
+        if args.language_set not in sets:
+            print(f"unknown language set {args.language_set!r}; known: {', '.join(sets)}", file=sys.stderr)
+            return 2
+        args.languages = list(sets[args.language_set])
     bench_cfg = load_benchmarks_config(args.benchmarks_config)
     args.benchmarks = BENCHMARK_NAMES if args.benchmarks == ["all"] else args.benchmarks
     unknown = [b for b in args.benchmarks if b not in bench_cfg or b not in BENCHMARK_NAMES]

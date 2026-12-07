@@ -1,0 +1,8 @@
+# Named language lists for `python -m eval.runner --language-set NAME` (instead of --languages).
+# Codes are the repo's canonical codes (see configs/benchmarks.yaml for each dataset's own code).
+
+language_sets:
+  # The 14 languages that every one of the 9 benchmarks ships (docs/coverage.md, "Most-covered
+  # languages"). tests/test_language_sets.py fails if any benchmark stops covering one of them.
+  # No eng/fra reference: add `--languages` runs separately if you want an English control.
+  full-coverage-14: [amh, hau, ibo, kin, lin, lug, orm, sna, sot, swa, wol, xho, yor, zul]
