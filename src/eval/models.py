@@ -75,6 +75,22 @@ def load_models_config(path: str | Path) -> dict[str, dict[str, Any]]:
     return models
 
 
+LOCK_PATH = Path(__file__).resolve().parents[2] / "configs" / "models.lock.yaml"
+
+
+def locked_revision(repo: str, requested: str | None = None, lock_path: str | Path = LOCK_PATH) -> str:
+    """Commit SHA pinned for a hub repo in models.lock.yaml, the only source of model revisions."""
+    with open(lock_path, encoding="utf-8") as f:
+        entries = yaml.safe_load(f)["models"].values()
+    for e in entries:
+        if repo in (e["repo_id"], e["resolved_repo_id"]):
+            if requested and requested != e["sha"]:
+                raise ValueError(f"{repo}: revision {requested} conflicts with {e['sha']} in {lock_path}; "
+                                 "remove `revision` from the model config")
+            return e["sha"]
+    raise ValueError(f"{repo}: not pinned in {lock_path}; add it there before evaluating")
+
+
 def load_model(name: str, spec: dict[str, Any]) -> ModelAdapter:
     kind = spec.get("type", "hf")
     if kind == "hf":
@@ -128,6 +144,9 @@ class HFModel:
         self.torch = torch
         source = os.path.expandvars(os.path.expanduser(spec["model"]))
         revision = spec.get("revision")
+        if not Path(source).exists():  # hub model: the lock file decides the commit
+            revision = locked_revision(source, revision)
+            self.spec = {**spec, "revision": revision}
         self.trust = bool(spec.get("trust_remote_code", False))
         dtype = getattr(torch, spec.get("dtype", "bfloat16"))
         self.batch_size = int(spec.get("batch_size", 16))

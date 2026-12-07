@@ -49,10 +49,9 @@ Models live in [`configs/models.yaml`](configs/models.yaml); no source change is
 models:
   gemma-4-e2b-it:                      # baseline
     model: google/gemma-4-E2B-it
-    revision: 3e22461f65e89153144f8adb70e3b8c2cc9845a7   # pin it: recorded in every run
+    # no `revision`: hub models load at the sha in configs/models.lock.yaml
   afirka-sft:                          # LoRA checkpoint on that base
     model: google/gemma-4-E2B-it
-    revision: 3e22461f65e89153144f8adb70e3b8c2cc9845a7
     adapter: ~/_models/afrigemma-sft-top40-gold/checkpoints/epoch_3_step_6499/model
 ```
 

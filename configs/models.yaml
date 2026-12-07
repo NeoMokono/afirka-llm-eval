@@ -3,8 +3,8 @@
 # Keys per model:
 #   type        hf (Transformers, default) | mock (plumbing only, scores are meaningless)
 #   model       HF repo id or local path of the (base) model. ~ and $VARS are expanded.
-#   revision    commit SHA of a hub model. Pin it: results record it, and a floating branch would
-#               silently change what "the base model" means.
+#   revision    omit for hub models: the commit comes from models.lock.yaml (a different value here,
+#               or a hub model missing from the lock, is an error).
 #   adapter     optional local PEFT/LoRA directory applied on top of `model` (verified tensor by
 #               tensor after loading). merge_adapter: true merges it into the weights.
 #   chat        auto (use the tokenizer's chat template if it has one) | true | false
@@ -29,7 +29,6 @@ models:
   gemma-4-e2b-it:
     role: base
     model: google/gemma-4-E2B-it
-    revision: 3e22461f65e89153144f8adb70e3b8c2cc9845a7
     chat: auto
     dtype: bfloat16
     batch_size: 16
@@ -43,7 +42,6 @@ models:
   afirka-sft:
     role: sft
     model: google/gemma-4-E2B-it
-    revision: 3e22461f65e89153144f8adb70e3b8c2cc9845a7
     adapter: ~/_models/afrigemma-sft-top40-gold/checkpoints/epoch_3_step_6499/model
     chat: auto
     dtype: bfloat16
