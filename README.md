@@ -118,6 +118,22 @@ Language status is `ok`, `unsupported` (dataset lacks it), or `failed` (with the
 entry means not run, and a real `0.0` stays `0.0`. A run is `running` / `complete` / `partial` /
 `failed` / `interrupted`; a `running` run with an old heartbeat crashed.
 
+## The per-item table
+
+```bash
+python -m eval.table build        # results/*/*/*/predictions/*.jsonl -> results/items.parquet
+python -m eval.table info
+python -m eval.table check        # re-derive every stored score from the table alone
+```
+
+One row per (run, model, task, language, item). The first ten columns are `model, checkpoint,
+seed, task, language, item_id, prompt_hash, prediction, gold, logprob`; the rest (score, per-choice
+log-probs, scoring detail, rendered prompt, raw output) make every score re-derivable and the item
+viewer self-contained. `seed` is the evaluation seed, `logprob` is log P(prediction) and exists for
+log-likelihood tasks only, and `checkpoint` is the base revision plus the adapter SHA-256. Column
+definitions are in the docstring of [`src/eval/table.py`](src/eval/table.py). The runner's JSONL stays the
+source of truth; rebuild the table after a run.
+
 ## Reproducibility
 
 Datasets are pinned by commit SHA; each result stores the revision, template id, shots, seed,
