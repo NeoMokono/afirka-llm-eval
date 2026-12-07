@@ -165,9 +165,57 @@ What the categories show:
 2. **Six of seven categories have one dataset each.** Adding a second benchmark is what would make
    knowledge, NLI, reading or extraction claims robust; more items from the same dataset would not.
 3. **sot extraction is the thinnest language-category pair:** 276 of 640 utterances have no slot,
-   leaving 449 slot values (other languages: 683-983).
+   leaving 449 slot values (other languages: 683-983). See [example A](#a-sot-slot-filling).
 4. **Within-task breakdowns are too small:** per-intent (16 items), per-topic (17-51) and most
-   per-slot-type scores are noise at the language level.
+   per-slot-type scores are noise at the language level. See [example B](#b-within-task-breakdowns).
 5. **Runs lag the coverage.** lin, lug, orm and sot are in no run in this repo. The day-2 baselines scored
    FLORES+ on the first 300 devtest sentences, not all 1,012, so their FLORES numbers are noisier
    than the table above, and their INJONGO jobs had not finished when the report was written.
+
+### Examples for gaps 3 and 4
+
+#### A. sot slot filling
+
+An utterance with nothing to extract has an empty gold answer. sot has many more of these than
+other languages (examples from the test set):
+
+| lang | utterance | gold slots |
+|---|---|---|
+| sot | *nka rata ho seta alamo ya 11h00* ("set an alarm for 11:00") | `TIME: 11h00` |
+| sot | *ke seta jwang alamo* ("how do I set an alarm") | none |
+| sot | *Ke nako e feng e maleba ya ho tsoha o rapele?* ("what's a good time to wake up and pray?") | none |
+| swa | *weka kengele ya saa 12:15 mchana … mgahawa wa kitisa* | `TIME`, `MEAL_PERIOD`, `RESTAURANT_NAME` |
+
+| | sot | swa | other 12 languages |
+|---|---:|---:|---:|
+| utterances with no slot (of 640) | 276 (43%) | 57 | 65-171 |
+| gold slot values | 449 | 953 | 683-983 |
+| `book_flight` utterances with no slot (of 16) | 4 | 0 | |
+| DATE values | 18 | 160 | 72-191 |
+
+The sot slot score therefore has about half the evidence of swa's. It also rewards empty output more:
+a model that extracts nothing is still right on 43% of sot utterances. Check a sot slot-filling
+change against other languages before trusting it.
+
+#### B. Within-task breakdowns
+
+| breakdown | items per language | one item is worth | 95% CI of one score |
+|---|---:|---:|---:|
+| INJONGO intent | 16 | 6.25 points | ±24.5 |
+| SIB-200 geography (smallest topic) | 17 | 5.9 points | ±23.8 |
+| SIB-200 science/technology (largest topic) | 51 | 2.0 points | ±13.7 |
+
+zul pilot, gemma-4-e2b-it (base) vs afriinstruct-qlora-1k (candidate), `results/pilot-zul-eng`:
+
+| breakdown | items | base | candidate | apparent change | in items |
+|---|---:|---:|---:|---:|---|
+| SIB-200 geography | 17 | 47.1 | 64.7 | +17.6 | 8 → 11 right |
+| SIB-200 politics | 30 | 90.0 | 83.3 | -6.7 | 27 → 25 right |
+| intent `car_rental` | 16 | 37.5 | 81.2 | +43.7 | 6 → 13 right |
+| intent `meal_suggestion` | 16 | 62.5 | 31.2 | -31.3 | 10 → 5 right |
+| **SIB-200, all 204 items** | 204 | 65.2 | 67.6 | +2.5 | 95% CI of Δ: -2.0 to +6.9 |
+
+The +17.6 on geography is 3 sentences; the whole task shows no detectable change. Use the
+breakdowns to find examples to read, not as results. To compare intents, pool each intent over the
+INJONGO languages (224 utterances over the 14, ±6.5). Pooling does not help SIB-200: its languages
+are translations of the same sentences, so pooled geography is the same 17 sentences 14 times.
