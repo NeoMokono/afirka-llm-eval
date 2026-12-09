@@ -98,3 +98,211 @@ models:
     deviations: >-
       Reasoning disabled via the /no_think system prompt (per its model card); the other models
       get no system prompt. Different tokenizer and chat template. Smoke-tested only (see above).
+
+  # ---- afri-sft-combined SFT runs (2026-12-08) ---------------------------------------------------
+  # One Unsloth LoRA recipe for every model (r=16, alpha=16, lr 2e-4 linear, 1 epoch, effective batch 16 packs
+  # of 5,120 tokens, loss on answers only), trained on mix human_50m or balanced_50m
+  # (gs://afrigemma-sg/datasets/models/processes/afri-sft-combined/). Code: ~/_repos/unsloth/afri_sft/.
+  # W&B project dsfsi/afri-sft-combined, run name <mix>--<model>. adapter_eval/ = the trained adapter with
+  # Qwen3.5 tensor names mapped to the text-only class this harness loads (export_for_eval.py); Gemma copied as is.
+  afri-sft-human-qwen35-4b-base:
+    role: sft
+    model: Qwen/Qwen3.5-4B-Base
+    adapter: ~/_outputs/afri-sft/human_50m--qwen35-4b-base/adapter_eval
+    chat: true
+    chat_template_kwargs: {enable_thinking: false}
+    dtype: bfloat16
+    batch_size: 16
+    description: Unsloth LoRA r=16 on Qwen/Qwen3.5-4B-Base, 1 epoch of afri-sft-combined human_50m.
+    training:
+      run: ~/_outputs/afri-sft/human_50m--qwen35-4b-base
+      wandb: dsfsi/afri-sft-combined, run name human_50m--qwen35-4b-base
+  afri-sft-human-afriqueqwen35-4b:
+    role: sft
+    model: McGill-NLP/AfriqueQwen3.5-4B
+    adapter: ~/_outputs/afri-sft/human_50m--afriqueqwen35-4b/adapter_eval
+    chat: true
+    chat_template_kwargs: {enable_thinking: false}
+    dtype: bfloat16
+    batch_size: 16
+    description: Unsloth LoRA r=16 on McGill-NLP/AfriqueQwen3.5-4B, 1 epoch of afri-sft-combined human_50m.
+    training:
+      run: ~/_outputs/afri-sft/human_50m--afriqueqwen35-4b
+      wandb: dsfsi/afri-sft-combined, run name human_50m--afriqueqwen35-4b
+  afri-sft-human-gemma4-e2b:
+    role: sft
+    model: google/gemma-4-E2B
+    adapter: ~/_outputs/afri-sft/human_50m--gemma4-e2b/adapter_eval
+    chat: true
+    dtype: bfloat16
+    batch_size: 16
+    description: Unsloth LoRA r=16 on google/gemma-4-E2B, 1 epoch of afri-sft-combined human_50m.
+    training:
+      run: ~/_outputs/afri-sft/human_50m--gemma4-e2b
+      wandb: dsfsi/afri-sft-combined, run name human_50m--gemma4-e2b
+    deviations: >-
+      Base model with no chat template of its own: trained and evaluated with Unsloth's gemma-4 template
+      (saved with the adapter), which renders a user turn exactly like gemma-4-E2B-it's template.
+    # trained on the unsloth/ mirror of the base; its safetensors are byte-identical to the google/ repo
+  afri-sft-human-gemma4-e2b-it:
+    role: sft
+    model: google/gemma-4-E2B-it
+    adapter: ~/_outputs/afri-sft/human_50m--gemma4-e2b-it/adapter_eval
+    chat: true
+    dtype: bfloat16
+    batch_size: 16
+    description: Unsloth LoRA r=16 on google/gemma-4-E2B-it, 1 epoch of afri-sft-combined human_50m.
+    training:
+      run: ~/_outputs/afri-sft/human_50m--gemma4-e2b-it
+      wandb: dsfsi/afri-sft-combined, run name human_50m--gemma4-e2b-it
+    # trained on the unsloth/ mirror of the base; its safetensors are byte-identical to the google/ repo
+  afri-sft-human-qwen35-4b:
+    role: sft
+    model: Qwen/Qwen3.5-4B
+    adapter: ~/_outputs/afri-sft/human_50m--qwen35-4b/adapter_eval
+    chat: true
+    chat_template_kwargs: {enable_thinking: false}
+    dtype: bfloat16
+    batch_size: 16
+    description: Unsloth LoRA r=16 on Qwen/Qwen3.5-4B, 1 epoch of afri-sft-combined human_50m.
+    training:
+      run: ~/_outputs/afri-sft/human_50m--qwen35-4b
+      wandb: dsfsi/afri-sft-combined, run name human_50m--qwen35-4b
+  afri-sft-human-afriqueqwen35-4b-50langs:
+    role: sft
+    model: McGill-NLP/AfriqueQwen3.5-4B-50Langs
+    adapter: ~/_outputs/afri-sft/human_50m--afriqueqwen35-4b-50langs/adapter_eval
+    chat: true
+    chat_template_kwargs: {enable_thinking: false}
+    dtype: bfloat16
+    batch_size: 16
+    description: Unsloth LoRA r=16 on McGill-NLP/AfriqueQwen3.5-4B-50Langs, 1 epoch of afri-sft-combined human_50m.
+    training:
+      run: ~/_outputs/afri-sft/human_50m--afriqueqwen35-4b-50langs
+      wandb: dsfsi/afri-sft-combined, run name human_50m--afriqueqwen35-4b-50langs
+  afri-sft-human-gemma4-e4b-it:
+    role: sft
+    model: google/gemma-4-E4B-it
+    adapter: ~/_outputs/afri-sft/human_50m--gemma4-e4b-it/adapter_eval
+    chat: true
+    dtype: bfloat16
+    batch_size: 16
+    description: Unsloth LoRA r=16 on google/gemma-4-E4B-it, 1 epoch of afri-sft-combined human_50m.
+    training:
+      run: ~/_outputs/afri-sft/human_50m--gemma4-e4b-it
+      wandb: dsfsi/afri-sft-combined, run name human_50m--gemma4-e4b-it
+    # trained on the unsloth/ mirror of the base; its safetensors are byte-identical to the google/ repo
+  afri-sft-balanced-qwen35-4b-base:
+    role: sft
+    model: Qwen/Qwen3.5-4B-Base
+    adapter: ~/_outputs/afri-sft/balanced_50m--qwen35-4b-base/adapter_eval
+    chat: true
+    chat_template_kwargs: {enable_thinking: false}
+    dtype: bfloat16
+    batch_size: 16
+    description: Unsloth LoRA r=16 on Qwen/Qwen3.5-4B-Base, 1 epoch of afri-sft-combined balanced_50m.
+    training:
+      run: ~/_outputs/afri-sft/balanced_50m--qwen35-4b-base
+      wandb: dsfsi/afri-sft-combined, run name balanced_50m--qwen35-4b-base
+  afri-sft-balanced-afriqueqwen35-4b:
+    role: sft
+    model: McGill-NLP/AfriqueQwen3.5-4B
+    adapter: ~/_outputs/afri-sft/balanced_50m--afriqueqwen35-4b/adapter_eval
+    chat: true
+    chat_template_kwargs: {enable_thinking: false}
+    dtype: bfloat16
+    batch_size: 16
+    description: Unsloth LoRA r=16 on McGill-NLP/AfriqueQwen3.5-4B, 1 epoch of afri-sft-combined balanced_50m.
+    training:
+      run: ~/_outputs/afri-sft/balanced_50m--afriqueqwen35-4b
+      wandb: dsfsi/afri-sft-combined, run name balanced_50m--afriqueqwen35-4b
+  afri-sft-balanced-gemma4-e2b:
+    role: sft
+    model: google/gemma-4-E2B
+    adapter: ~/_outputs/afri-sft/balanced_50m--gemma4-e2b/adapter_eval
+    chat: true
+    dtype: bfloat16
+    batch_size: 16
+    description: Unsloth LoRA r=16 on google/gemma-4-E2B, 1 epoch of afri-sft-combined balanced_50m.
+    training:
+      run: ~/_outputs/afri-sft/balanced_50m--gemma4-e2b
+      wandb: dsfsi/afri-sft-combined, run name balanced_50m--gemma4-e2b
+    deviations: >-
+      Base model with no chat template of its own: trained and evaluated with Unsloth's gemma-4 template
+      (saved with the adapter), which renders a user turn exactly like gemma-4-E2B-it's template.
+    # trained on the unsloth/ mirror of the base; its safetensors are byte-identical to the google/ repo
+  afri-sft-balanced-gemma4-e2b-it:
+    role: sft
+    model: google/gemma-4-E2B-it
+    adapter: ~/_outputs/afri-sft/balanced_50m--gemma4-e2b-it/adapter_eval
+    chat: true
+    dtype: bfloat16
+    batch_size: 16
+    description: Unsloth LoRA r=16 on google/gemma-4-E2B-it, 1 epoch of afri-sft-combined balanced_50m.
+    training:
+      run: ~/_outputs/afri-sft/balanced_50m--gemma4-e2b-it
+      wandb: dsfsi/afri-sft-combined, run name balanced_50m--gemma4-e2b-it
+    # trained on the unsloth/ mirror of the base; its safetensors are byte-identical to the google/ repo
+  afri-sft-balanced-qwen35-4b:
+    role: sft
+    model: Qwen/Qwen3.5-4B
+    adapter: ~/_outputs/afri-sft/balanced_50m--qwen35-4b/adapter_eval
+    chat: true
+    chat_template_kwargs: {enable_thinking: false}
+    dtype: bfloat16
+    batch_size: 16
+    description: Unsloth LoRA r=16 on Qwen/Qwen3.5-4B, 1 epoch of afri-sft-combined balanced_50m.
+    training:
+      run: ~/_outputs/afri-sft/balanced_50m--qwen35-4b
+      wandb: dsfsi/afri-sft-combined, run name balanced_50m--qwen35-4b
+  afri-sft-balanced-afriqueqwen35-4b-50langs:
+    role: sft
+    model: McGill-NLP/AfriqueQwen3.5-4B-50Langs
+    adapter: ~/_outputs/afri-sft/balanced_50m--afriqueqwen35-4b-50langs/adapter_eval
+    chat: true
+    chat_template_kwargs: {enable_thinking: false}
+    dtype: bfloat16
+    batch_size: 16
+    description: Unsloth LoRA r=16 on McGill-NLP/AfriqueQwen3.5-4B-50Langs, 1 epoch of afri-sft-combined balanced_50m.
+    training:
+      run: ~/_outputs/afri-sft/balanced_50m--afriqueqwen35-4b-50langs
+      wandb: dsfsi/afri-sft-combined, run name balanced_50m--afriqueqwen35-4b-50langs
+  afri-sft-balanced-gemma4-e4b-it:
+    role: sft
+    model: google/gemma-4-E4B-it
+    adapter: ~/_outputs/afri-sft/balanced_50m--gemma4-e4b-it/adapter_eval
+    chat: true
+    dtype: bfloat16
+    batch_size: 16
+    description: Unsloth LoRA r=16 on google/gemma-4-E4B-it, 1 epoch of afri-sft-combined balanced_50m.
+    training:
+      run: ~/_outputs/afri-sft/balanced_50m--gemma4-e4b-it
+      wandb: dsfsi/afri-sft-combined, run name balanced_50m--gemma4-e4b-it
+    # trained on the unsloth/ mirror of the base; its safetensors are byte-identical to the google/ repo
+
+  # ---- untuned references for the afri-sft-combined runs ------------------------------------------
+  qwen3.5-4b:
+    role: base
+    model: Qwen/Qwen3.5-4B
+    chat: true
+    chat_template_kwargs: {enable_thinking: false}
+    dtype: bfloat16
+    batch_size: 16
+    description: Qwen3.5-4B (post-trained), thinking off. Parent of the afri-sft-*-qwen35-4b adapters.
+  afriqueqwen3.5-4b-instruct-v2:
+    role: external
+    model: McGill-NLP/AfriqueQwen3.5-4B-Instruct-v2
+    chat: true
+    chat_template_kwargs: {enable_thinking: false}
+    dtype: bfloat16
+    batch_size: 16
+    description: McGill's own SFT of AfriqueQwen3.5-4B, thinking off; an external reference for the afriqueqwen35-4b adapters.
+    deviations: >-
+      The hub id resolves to McGill-NLP/AfriqueQwen3.5-4B-Instruct-v1 (card titled v2), see models.lock.yaml.
+  gemma-4-e4b-it:
+    role: base
+    model: google/gemma-4-E4B-it
+    chat: auto
+    dtype: bfloat16
+    batch_size: 16
+    description: Gemma-4-E4B-it. Parent of the afri-sft-*-gemma4-e4b-it adapters. ~16 GB in bf16.

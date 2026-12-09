@@ -456,3 +456,25 @@ models:
     notes:
     - 'Gated (auto). NOT downloaded or smoke-tested: the logged-in HF token is refused (terms not accepted for this
       account/token).'
+  McGill-NLP/AfriqueQwen3.5-4B-50Langs:
+    role: sft-experiment
+    repo_id: McGill-NLP/AfriqueQwen3.5-4B-50Langs
+    resolved_repo_id: McGill-NLP/AfriqueQwen3.5-4B-50Langs
+    sha: ea443ca5e6674e17c271fb66e54e3282fe78d21a
+    licence: cc-by-4.0
+    gated: false
+    base_model: Qwen/Qwen3.5-4B-Base
+    notes:
+    - 'Pinned 2026-12-08 for the afri-sft-combined SFT runs (head at that date). Not smoke-tested here beyond loading
+      its LoRA adapters; same architecture and tokenizer as AfriqueQwen3.5-4B.'
+  google/gemma-4-E4B-it:
+    role: sft-experiment
+    repo_id: google/gemma-4-E4B-it
+    resolved_repo_id: google/gemma-4-E4B-it
+    sha: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c
+    licence: apache-2.0
+    gated: false
+    base_model: google/gemma-4-E4B
+    notes:
+    - 'Pinned 2026-12-08 for the afri-sft-combined SFT runs (head at that date). Unsloth trains on its mirror
+      unsloth/gemma-4-E4B-it; the safetensors sha256 matches this repo, so adapters apply to these weights.'
