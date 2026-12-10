@@ -4,11 +4,11 @@ title: Afirka-SFT status update, 10 Dec 2026
 
 # Afirka-SFT status update, 10 Dec 2026
 
-10 December 2026 · status at 10:40 UTC · questions and queue plan updated 11:30 UTC
+10 December 2026 · status at 12:40 SAST · questions and queue plan updated 13:30 SAST
 
 ## Summary
 
-All 14 SFT runs are trained (7 models × 2 mixes), and 12 of them are fully evaluated. The remaining evals, the untuned baselines and the generation reruns finish late tonight (UTC).
+All 14 SFT runs are trained (7 models × 2 mixes), and 12 of them are fully evaluated. The remaining evals, the untuned baselines and the generation reruns finish by about 01:00 SAST on 11 Dec.
 
 - **Best model:** AfriqueQwen3.5-4B-50Langs + SFT leads on every benchmark. It averages 68 on the four general benchmarks, against 56–57 for Qwen3.5-4B and Gemma4-E4B-it.
 - **Human vs balanced mix:** no meaningful difference on the general benchmarks (the gap is at most 1.7 points). The human mix is better on INJONGO intent in all 6 models evaluated so far, by 2–9 points.
@@ -31,24 +31,24 @@ Five of the seven questions have an answer on classification. Generation answers
 
 ## Progress against the plan
 
-The queue runs one model at a time: both mixes train in parallel (one per GPU), then both adapters are evaluated. A model pair takes 4–7 hours end to end. Status at 10:40 UTC, 10 Dec:
+The queue runs one model at a time: both mixes train in parallel (one per GPU), then both adapters are evaluated. A model pair takes 4–7 hours end to end. Status at 12:40 SAST, 10 Dec:
 
 | Queue item | Training (both mixes) | Classification eval | Generation eval |
 | --- | --- | --- | --- |
-| Qwen3.5-4B-Base | Done, 8 Dec | Done | Done, but before the fix: **rerun queued** |
+| Qwen3.5-4B-Base | Done, 9 Dec | Done | Done, but before the fix: **rerun queued** |
 | AfriqueQwen3.5-4B | Done, 9 Dec | Done | Done, but before the fix: **rerun queued**; also fills the missing AfriMGSM Amharic (human mix) |
 | Gemma4-E2B | Done, 9 Dec | Done | Done |
 | Gemma4-E2B-it | Done, 9 Dec | Done | Done |
-| Qwen3.5-4B | Done, 9 Dec | Done | Done |
+| Qwen3.5-4B | Done, 10 Dec | Done | Done |
 | AfriqueQwen3.5-4B-50Langs | Done, 10 Dec | Done | Done |
 | Gemma4-E4B-it | Done, 10 Dec | Running, 13 of 14 languages on the last benchmark | Next, about 3–4 h |
 | Untuned baselines: gemma-4-e2b-it, qwen3.5-4b, afriqueqwen3.5-4b-instruct-v2, gemma-4-e4b-it | n/a | Queued after the reruns | Queued after the reruns |
 
-Expected order, times rough, in UTC:
+Expected order, times rough, in SAST:
 
-1. Gemma4-E4B-it evals finish, about 14:00–15:00.
-2. Generation reruns for Qwen3.5-4B-Base and AfriqueQwen3.5-4B, about 15:00–17:30.
-3. The four untuned baselines, about 17:30–23:00.
+1. Gemma4-E4B-it evals finish, about 16:00–17:00.
+2. Generation reruns for Qwen3.5-4B-Base and AfriqueQwen3.5-4B, about 17:00–19:30.
+3. The four untuned baselines, about 19:30 on 10 Dec to 01:00 on 11 Dec.
 
 The baselines moved behind the reruns because the original queue stops when free disk space falls under 40 GB, and only 37 GB is free. A second queue with a 20 GB limit picks up both the reruns and the baselines. The only download left is AfriqueQwen3.5-4B-Instruct-v2, about 10 GB.
 
@@ -106,7 +106,7 @@ The SFT effect for the other models waits on tonight's baselines.
 
 ## Caveats before quoting numbers
 
-- **Stop-token bug (fixed).** Until 10:43 UTC on 9 Dec, the eval harness did not stop SFT'd Qwen-family models at `<|im_end|>`. Outputs ran on into fake extra turns and were scored whole. This affects generation for Qwen3.5-4B-Base and AfriqueQwen3.5-4B, both mixes. Classification (log-likelihood) is unaffected. The fix is in afirka-llm-eval but not committed yet.
+- **Stop-token bug (fixed).** Until 12:43 SAST on 9 Dec, the eval harness did not stop SFT'd Qwen-family models at `<|im_end|>`. Outputs ran on into fake extra turns and were scored whole. This affects generation for Qwen3.5-4B-Base and AfriqueQwen3.5-4B, both mixes. Classification (log-likelihood) is unaffected. The fix is in afirka-llm-eval but not committed yet.
 - **Repetition loops on FLORES en→x.** Under greedy decoding, the model often repeats a phrase until it reaches the token limit (a 3-word phrase repeated 5 or more times). The rate is 30–53% for Gemma4-E2B, Gemma4-E2B-it and Qwen3.5-4B, about 1% for 50Langs, and 37% for the untuned Qwen base, so SFT did not cause it. The en→x scores are measured with these loops left in.
 - **Gemma4-E2B balanced, INJONGO slots 22.9 vs 50.0 for human:** not yet explained. We need to check the predictions before reading anything into it.
 - **Single seed:** about ±1 point of noise on classification. Generation uses 100 items per language.
@@ -114,7 +114,7 @@ The SFT effect for the other models waits on tonight's baselines.
 
 ## Next steps
 
-1. Let the Gemma4-E4B-it evals finish, then the queued generation reruns and the four untuned baselines (about 23:00 UTC tonight).
+1. Let the Gemma4-E4B-it evals finish, then the queued generation reruns and the four untuned baselines (about 01:00 SAST on 11 Dec).
 2. Commit the harness fix and the new model configs in afirka-llm-eval.
 3. Decide how to handle en→x repetition loops (leave as is, cap length, or add a repetition penalty) before treating en→x as final.
 4. Publish the final table with SFT vs untuned deltas for every model, and close questions 1, 6 and 7.
