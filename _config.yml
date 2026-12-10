@@ -1,0 +1,5 @@
+title: Afirka-SFT status
+theme: jekyll-theme-primer
+markdown: kramdown
+kramdown:
+  input: GFM
