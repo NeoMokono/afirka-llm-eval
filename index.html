@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afirka-SFT status update, 10 Dec 2026</title>
+<style>
+  :root { --text: #1f1f1f; --muted: #5f5f5f; --line: #e3e3e0; --head: #f5f5f3; --accent: #2a6fdb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--text); background: #fff;
+         font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 48px 24px 80px; }
+  h1 { font-size: 2rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.35rem; margin: 44px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .byline { color: var(--muted); margin: 0 0 28px; }
+  p, li { max-width: 72ch; }
+  li { margin: 4px 0; }
+  code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--head); padding: 1px 4px; border-radius: 3px; }
+  .table-wrap { overflow-x: auto; margin: 16px 0; }
+  table { border-collapse: collapse; font-size: 0.9rem; width: 100%; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--head); font-weight: 600; }
+  table.scores td:nth-child(n+3), table.scores th:nth-child(n+3) { text-align: right; white-space: nowrap; }
+  tr.ref td { color: var(--muted); font-style: italic; }
+  figure { margin: 20px 0; }
+  figure img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; }
+  figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+  .note { color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Afirka-SFT status update, 10 Dec 2026</h1>
+<p class="byline">10 December 2026 · status at 10:40 UTC</p>
+
+<h2 id="summary">Summary</h2>
+<p>All 14 SFT runs are trained (7 models × 2 mixes), and 12 of them are fully evaluated. The queue is on schedule for the planned finish tonight (UTC).</p>
+<ul>
+  <li><strong>Best model:</strong> AfriqueQwen3.5-4B-50Langs + SFT leads on every benchmark. It averages 68 on the four general benchmarks, against 56–57 for Qwen3.5-4B and Gemma4-E4B-it.</li>
+  <li><strong>Human vs balanced mix:</strong> no meaningful difference on the general benchmarks (the gap is at most 1.7 points). The human mix is better on INJONGO intent in all 6 models evaluated so far, by 2–9 points.</li>
+  <li><strong>SFT effect:</strong> so far we can only measure it for Qwen3.5-4B-Base, the one model with an untuned baseline in this harness. SFT gains 3–10 points on classification and 43 points on INJONGO intent. Baselines for the other models run tonight.</li>
+  <li><strong>Generation scores for 4 adapters need a rerun.</strong> Qwen3.5-4B-Base and AfriqueQwen3.5-4B (both mixes) were scored before an eval-harness stop-token bug was fixed. Their FLORES numbers below are provisional rescores.</li>
+</ul>
+
+<h2 id="progress">Progress against the plan</h2>
+<p>The queue runs one model at a time: both mixes train in parallel (one per GPU), then both adapters are evaluated. A model pair takes 4–7 hours end to end. Status at 10:40 UTC, 10 Dec:</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Queue item</th><th>Training (both mixes)</th><th>Classification eval</th><th>Generation eval</th></tr></thead>
+  <tbody>
+    <tr><td>Qwen3.5-4B-Base</td><td>Done, 8 Dec</td><td>Done</td><td>Done, but before the fix: <strong>rerun</strong></td></tr>
+    <tr><td>AfriqueQwen3.5-4B</td><td>Done, 9 Dec</td><td>Done</td><td>Done, but before the fix: <strong>rerun</strong>; human mix also lacks AfriMGSM Amharic (out of GPU memory)</td></tr>
+    <tr><td>Gemma4-E2B</td><td>Done, 9 Dec</td><td>Done</td><td>Done</td></tr>
+    <tr><td>Gemma4-E2B-it</td><td>Done, 9 Dec</td><td>Done</td><td>Done</td></tr>
+    <tr><td>Qwen3.5-4B</td><td>Done, 9 Dec</td><td>Done</td><td>Done</td></tr>
+    <tr><td>AfriqueQwen3.5-4B-50Langs</td><td>Done, 10 Dec</td><td>Done</td><td>Done</td></tr>
+    <tr><td>Gemma4-E4B-it</td><td>Done, 10 Dec</td><td>Running, 13 of 14 languages on the last benchmark</td><td>Next, about 3–4 h</td></tr>
+    <tr><td>Untuned baselines: gemma-4-e2b-it, qwen3.5-4b, afriqueqwen3.5-4b-instruct-v2, gemma-4-e4b-it</td><td>n/a</td><td>Queued, two at a time</td><td>Queued</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Estimated finish for the queue as planned: about 21:00 UTC tonight. The five reruns are not in the queue yet. They add about 2 hours on the fixed harness, so complete results are expected early on 11 Dec.</p>
+
+<h2 id="at-a-glance">Model and mix at a glance</h2>
+<figure>
+  <img src="chart.png" alt="Dot plot of mean accuracy over AfriMMLU, AfriXNLI, Belebele and SIB-200 per model, human vs balanced mix. AfriqueQwen3.5-4B-50Langs 68.1 / 68.7; AfriqueQwen3.5-4B 64.7 / 65.2; Qwen3.5-4B-Base 56.7 / 57.0; Gemma4-E4B-it 56.4 / 56.5; Qwen3.5-4B 55.4 / 56.2; Gemma4-E2B-it 47.1 / 48.8; Gemma4-E2B 47.3 / 48.7. Untuned Qwen3.5-4B-Base reference: 50.1.">
+  <figcaption>afirka-llm-eval runs afri-sft-full, 10 Dec 2026 · reference: qwen3.5-4b-base-chat (untuned, same chat prompt)</figcaption>
+</figure>
+<p>Every SFT'd model except the two Gemma4-E2B variants beats the untuned Qwen3.5-4B-Base reference. Within each model, the human and balanced dots sit close together.</p>
+
+<h2 id="results">Results by benchmark</h2>
+<p>Scores are on 14 African languages (afirka-llm-eval, <code>full-coverage-14</code>), 0–100, higher is better. Classification uses the full test sets. Generation uses the same 100 seeded items per language. Rows are sorted by the four-benchmark average.</p>
+<div class="table-wrap">
+<table class="scores">
+  <thead><tr><th>Model</th><th>Mix</th><th>AfriMMLU</th><th>AfriXNLI</th><th>Belebele</th><th>SIB-200</th><th>INJONGO intent</th><th>FLORES x→en</th><th>FLORES en→x</th><th>AfriMGSM</th><th>INJONGO slots</th></tr></thead>
+  <tbody>
+    <tr><td>AfriqueQwen3.5-4B-50Langs</td><td>human</td><td>48.8</td><td>71.8</td><td>66.8</td><td>85.0</td><td>84.0</td><td>52.0</td><td>41.8</td><td>35.3</td><td>61.1</td></tr>
+    <tr><td>AfriqueQwen3.5-4B-50Langs</td><td>balanced</td><td>49.6</td><td>71.0</td><td>69.2</td><td>85.0</td><td>81.7</td><td>52.2</td><td>41.5</td><td>40.3</td><td>56.3</td></tr>
+    <tr><td>AfriqueQwen3.5-4B</td><td>human</td><td>46.3</td><td>69.4</td><td>62.8</td><td>80.1</td><td>79.1</td><td>47.5*</td><td>35.7*</td><td>29.5† (13 lang.)</td><td>61.0†</td></tr>
+    <tr><td>AfriqueQwen3.5-4B</td><td>balanced</td><td>48.2</td><td>68.8</td><td>65.6</td><td>78.3</td><td>76.3</td><td>45.6*</td><td>25.7*</td><td>27.2†</td><td>55.7†</td></tr>
+    <tr><td>Qwen3.5-4B-Base</td><td>human</td><td>43.4</td><td>59.7</td><td>53.0</td><td>70.8</td><td>67.3</td><td>40.9*</td><td>19.0*</td><td>20.5†</td><td>50.4†</td></tr>
+    <tr><td>Qwen3.5-4B-Base</td><td>balanced</td><td>44.1</td><td>60.3</td><td>52.5</td><td>71.3</td><td>61.2</td><td>40.6*</td><td>17.2*</td><td>20.6†</td><td>47.4†</td></tr>
+    <tr><td>Gemma4-E4B-it</td><td>human</td><td>41.2</td><td>60.6</td><td>51.1</td><td>72.5</td><td>running</td><td>running</td><td>running</td><td>running</td><td>running</td></tr>
+    <tr><td>Gemma4-E4B-it</td><td>balanced</td><td>42.1</td><td>60.5</td><td>50.8</td><td>72.7</td><td>running</td><td>running</td><td>running</td><td>running</td><td>running</td></tr>
+    <tr><td>Qwen3.5-4B</td><td>human</td><td>43.6</td><td>58.7</td><td>51.0</td><td>68.3</td><td>66.7</td><td>40.4</td><td>19.4</td><td>21.2</td><td>53.5</td></tr>
+    <tr><td>Qwen3.5-4B</td><td>balanced</td><td>43.4</td><td>59.2</td><td>51.2</td><td>71.0</td><td>60.7</td><td>40.3</td><td>17.9</td><td>22.4</td><td>49.5</td></tr>
+    <tr><td>Gemma4-E2B-it</td><td>human</td><td>35.5</td><td>49.4</td><td>39.6</td><td>63.9</td><td>50.4</td><td>34.5</td><td>17.5</td><td>9.5</td><td>44.0</td></tr>
+    <tr><td>Gemma4-E2B-it</td><td>balanced</td><td>37.1</td><td>53.5</td><td>40.1</td><td>64.5</td><td>44.6</td><td>34.2</td><td>16.3</td><td>9.5</td><td>40.7</td></tr>
+    <tr><td>Gemma4-E2B</td><td>human</td><td>33.0</td><td>49.6</td><td>39.2</td><td>67.5</td><td>52.6</td><td>40.5</td><td>21.9</td><td>8.7</td><td>50.0</td></tr>
+    <tr><td>Gemma4-E2B</td><td>balanced</td><td>33.6</td><td>53.4</td><td>38.6</td><td>69.2</td><td>43.5</td><td>40.1</td><td>20.7</td><td>6.9</td><td>22.9</td></tr>
+    <tr class="ref"><td>Qwen3.5-4B-Base, untuned (same chat prompt)</td><td>none</td><td>40.5</td><td>50.9</td><td>47.7</td><td>61.2</td><td>24.2</td><td>37.9</td><td>16.3</td><td>not run</td><td>not run</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">* Provisional: scored before the stop-token fix and rescored by cutting each output at its first chat marker. The rescore reproduces the original numbers exactly when nothing is cut. † Scored before the fix and not rescored, so not reliable until the rerun.</p>
+<p class="note">Metrics: accuracy for classification, chrF++ for FLORES, exact match for AfriMGSM, slot F1 for INJONGO slots.</p>
+
+<h2 id="findings">What the results show</h2>
+<p><strong>Starting model matters far more than mix.</strong> After SFT, the African continued-pretrained Qwens lead the field. AfriqueQwen3.5-4B-50Langs is ahead of AfriqueQwen3.5-4B on every benchmark: Belebele +3 to +4, SIB-200 +5 to +7, FLORES en→x +6. Both are 10–16 points ahead of plain Qwen3.5-4B on Belebele. Gemma4-E4B-it is level with the Qwen3.5-4B models on classification. Gemma4-E2B and E2B-it trail by 8–10 points on average, and score under 10% on AfriMGSM.</p>
+<p><strong>Human vs balanced is a wash on the general benchmarks.</strong> On AfriMMLU, AfriXNLI, Belebele and SIB-200, the two mixes differ by at most 1.7 points on average per model. That is close to single-seed noise (about ±1 point). The balanced mix is marginally ahead for 6 of 7 models.</p>
+<p><strong>The human mix's INJONGO lead is a data-share effect.</strong> INJONGO intent training data makes up 11.1% of the human mix and 5.0% of the balanced one (5.54M vs 2.50M tokens). The gap is therefore not evidence that human-annotated data is better.</p>
+<p><strong>Base vs instruct start makes no difference after SFT.</strong> Gemma4-E2B and E2B-it end within 0.2 points of each other on the four-benchmark average. Qwen3.5-4B-Base and Qwen3.5-4B end within 1.3 points.</p>
+<p><strong>SFT helps where we can measure it.</strong> For Qwen3.5-4B-Base vs the same model untuned with the same chat prompt, SFT gains:</p>
+<ul>
+  <li>AfriMMLU +3, AfriXNLI +9, Belebele +5 and SIB-200 +10</li>
+  <li>INJONGO intent +37 to +43, though that test is in-domain because INJONGO train data is in both mixes</li>
+  <li>FLORES x→en about +3 and en→x about +1 to +3 (provisional)</li>
+</ul>
+<p>The SFT effect for the other models waits on tonight's baselines.</p>
+
+<h2 id="caveats">Caveats before quoting numbers</h2>
+<ul>
+  <li><strong>Stop-token bug (fixed).</strong> Until 10:43 UTC on 9 Dec, the eval harness did not stop SFT'd Qwen-family models at <code>&lt;|im_end|&gt;</code>. Outputs ran on into fake extra turns and were scored whole. This affects generation for Qwen3.5-4B-Base and AfriqueQwen3.5-4B, both mixes. Classification (log-likelihood) is unaffected. The fix is in afirka-llm-eval but not committed yet.</li>
+  <li><strong>Repetition loops on FLORES en→x.</strong> Under greedy decoding, the model often repeats a phrase until it reaches the token limit (a 3-word phrase repeated 5 or more times). The rate is 30–53% for Gemma4-E2B, Gemma4-E2B-it and Qwen3.5-4B, about 1% for 50Langs, and 37% for the untuned Qwen base, so SFT did not cause it. The en→x scores are measured with these loops left in.</li>
+  <li><strong>Gemma4-E2B balanced, INJONGO slots 22.9 vs 50.0 for human:</strong> not yet explained. We need to check the predictions before reading anything into it.</li>
+  <li><strong>Single seed:</strong> about ±1 point of noise on classification. Generation uses 100 items per language.</li>
+  <li><strong>Not comparable:</strong> the 3 Dec zero-shot baselines (different harness, no chat template, few-shot prompts). Validation loss across mixes or tokenizers isn't comparable either.</li>
+</ul>
+
+<h2 id="next-steps">Next steps</h2>
+<ol>
+  <li>Let the Gemma4-E4B-it evals and the four untuned baselines finish (queued, about 21:00 UTC tonight).</li>
+  <li>Rerun the generation evals on the fixed harness for Qwen3.5-4B-Base and AfriqueQwen3.5-4B (both mixes), plus AfriMGSM Amharic for AfriqueQwen3.5-4B human.</li>
+  <li>Commit the harness fix and the new model configs in afirka-llm-eval.</li>
+  <li>Decide how to handle en→x repetition loops (leave as is, cap length, or add a repetition penalty) before treating en→x as final.</li>
+  <li>Publish the final table with SFT vs untuned deltas for every model.</li>
+</ol>
+
+</main>
+</body>
+</html>
