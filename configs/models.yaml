@@ -444,3 +444,23 @@ models:
     dtype: bfloat16
     batch_size: 16
     description: AfriGemma Top-40 Gold NeMo LoRA r=16 on Gemma-4-E2B-it, epoch_2_step_5999 (lowest validation loss).
+  # ---- diagnostics for "should qwen35-4b-base train longer" (2026-12-09) ----------------------------
+  # mid-run checkpoint (step 528 of 657, LR not yet decayed) of the human_50m run, exported by export_for_eval.py
+  afri-sft-human-qwen35-4b-base-s528:
+    role: sft
+    model: Qwen/Qwen3.5-4B-Base
+    adapter: ~/_outputs/afri-sft/ckpt-eval/human_50m--qwen35-4b-base-s528/adapter_eval
+    chat: true
+    chat_template_kwargs: {enable_thinking: false}
+    dtype: bfloat16
+    batch_size: 16
+    description: checkpoint-528 of human_50m--qwen35-4b-base (80% of the 1-epoch run).
+  # untuned Qwen3.5-4B-Base under the SAME protocol as the afri-sft-* entries (chat template, zero-shot)
+  qwen3.5-4b-base-chat:
+    role: base
+    model: Qwen/Qwen3.5-4B-Base
+    chat: true
+    chat_template_kwargs: {enable_thinking: false}
+    dtype: bfloat16
+    batch_size: 16
+    description: Untuned Qwen3.5-4B-Base with the chat template, thinking off; the pre-SFT reference for afri-sft-*-qwen35-4b-base.
