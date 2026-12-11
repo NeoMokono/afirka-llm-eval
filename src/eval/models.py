@@ -183,6 +183,7 @@ class HFModel:
         self.chat = bool(chat)
         self.system_prompt = spec.get("system_prompt")
         self.chat_kwargs = spec.get("chat_template_kwargs") or {}
+        self.eos_ids = self._eos_ids()
 
     # -- loading
     def _load_base(self, source: str, revision: str | None, dtype: Any) -> Any:
@@ -287,6 +288,21 @@ class HFModel:
             mid = len(items) // 2
             return self._with_oom_retry(fn, items[:mid]) + self._with_oom_retry(fn, items[mid:])
 
+    # Chat turn-end markers. A base model's tokenizer/generation_config EOS is <|endoftext|>, but SFT on the chat
+    # template teaches it to end a turn with <|im_end|>; without stopping there the output runs on into a fake
+    # "assistant" turn and gets scored whole (found 2026-12-09: FLORES x2en 19.5 vs 40.9 once cut).
+    _TURN_END_TOKENS = ("<|im_end|>", "<end_of_turn>", "<turn|>", "<|eot_id|>")
+
+    def _eos_ids(self) -> set[int]:
+        eos = {self.tokenizer.eos_token_id}
+        gen = self.model.generation_config.eos_token_id
+        eos |= set(gen if isinstance(gen, list) else [gen])
+        if self.chat:
+            vocab = self.tokenizer.get_vocab()
+            eos |= {vocab[t] for t in self._TURN_END_TOKENS if t in vocab}
+        eos.discard(None)
+        return eos
+
     # -- generation
     def generate(self, prompts, max_new_tokens, stop=()):
         rendered = [self._render(p) for p in prompts]
@@ -300,17 +316,12 @@ class HFModel:
                 out = self.model.generate(
                     input_ids=ids, attention_mask=mask, max_new_tokens=max_new_tokens,
                     do_sample=False, temperature=None, top_p=None, top_k=None,
-                    pad_token_id=self.tokenizer.pad_token_id,
+                    pad_token_id=self.tokenizer.pad_token_id, eos_token_id=sorted(self.eos_ids),
                 )
             res = []
             for row, i in zip(out[:, ids.shape[1]:], idx, strict=True):
                 toks = row.tolist()
-                eos = {self.tokenizer.eos_token_id} | set(
-                    self.model.generation_config.eos_token_id
-                    if isinstance(self.model.generation_config.eos_token_id, list)
-                    else [self.model.generation_config.eos_token_id]
-                )
-                cut = next((k + 1 for k, t in enumerate(toks) if t in eos), None)
+                cut = next((k + 1 for k, t in enumerate(toks) if t in self.eos_ids), None)
                 finished = cut is not None
                 toks = toks[:cut] if finished else toks    # drop padding after the end token
                 text = self.tokenizer.decode(toks, skip_special_tokens=True)
