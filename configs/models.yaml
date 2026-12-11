@@ -306,3 +306,141 @@ models:
     dtype: bfloat16
     batch_size: 16
     description: Gemma-4-E4B-it. Parent of the afri-sft-*-gemma4-e4b-it adapters. ~16 GB in bf16.
+
+  # ---- Casper's NeMo AutoModel K-series LoRAs on Gemma-4-E2B-it (evaluated on another VM) -----------
+  # Inventory: ~/_repos/unsloth/AFRICAN_LANGUAGE_SFT_REPORT_ADDENDUM.md and EXPERIMENT_HANDOFF.md
+  # (Automodel examples/vlm_finetune/gemma4/{DATA_MIXTURE_REGISTRY,KSERIES_NEXT_RUN_HANDOFF}.md).
+  # The checkpoint paths differ per machine, so every entry reads $KSERIES_CKPTS/<model id>/, a symlink to
+  # NeMo's epoch_E_step_S directory (its model/ subdir is a plain PEFT adapter, like afirka-sft above).
+  # Run them with scripts/run_kseries.sh; setup in docs/kseries-eval.md. Same protocol as gemma-4-e2b-it
+  # in run ids afri-sft-full / afri-sft-gen100, so the results merge with that baseline.
+  # Step numbers are NeMo's zero-based update index. LoRA rank/alpha are read from adapter_config.json
+  # and recorded in run.json; the values below are from the run registry.
+  kseries-k6-r32-1k:
+    role: sft
+    model: google/gemma-4-E2B-it
+    adapter: $KSERIES_CKPTS/kseries-k6-r32-1k/model
+    chat: auto
+    dtype: bfloat16
+    batch_size: 16
+    description: NeMo LoRA r=32 on Gemma-4-E2B-it, K6 mixture (6 languages), 1,000 updates, step 999.
+    training: {framework: NeMo AutoModel, mixture: K6, rank: 32, updates: 1000, checkpoint: epoch_0_step_999}
+    deviations: &kseries_leak >-
+      Possible benchmark overlap. The K6 P2 mixture (audited 2026-12-06/07) holds FLORES-200 devtest
+      sentences (about 1,054 direct plus about 2,000 via xP3), and its text matched Belebele items (kin about
+      51%, ibo about 49%) and SIB-200 items (kin about 27%), all built on FLORES sentences. K10/K14 mixtures
+      were not audited; they draw on the same sources. Treat FLORES, Belebele and SIB-200 gains as possibly
+      contaminated until eval.contamination has been run on this model's own training data.
+  kseries-k10-r32-1k:
+    role: sft
+    model: google/gemma-4-E2B-it
+    adapter: $KSERIES_CKPTS/kseries-k10-r32-1k/model
+    chat: auto
+    dtype: bfloat16
+    batch_size: 16
+    description: NeMo LoRA r=32 on Gemma-4-E2B-it, K10 mixture (10 languages), 1,000 updates, step 999.
+    training: {framework: NeMo AutoModel, mixture: K10, rank: 32, updates: 1000, checkpoint: epoch_0_step_999}
+    deviations: *kseries_leak
+  kseries-k14-p3-r32-1k:
+    role: sft
+    model: google/gemma-4-E2B-it
+    adapter: $KSERIES_CKPTS/kseries-k14-p3-r32-1k/model
+    chat: auto
+    dtype: bfloat16
+    batch_size: 16
+    description: NeMo LoRA r=32 on Gemma-4-E2B-it, K14 P3 mixture, 1,000 updates, step 999.
+    training:
+      framework: NeMo AutoModel
+      mixture: K14 P3
+      rank: 32
+      updates: 1000
+      checkpoint: /home/casper/checkpoints/gemma4-e2b-k14/p3-r32-1k-v1/epoch_0_step_999
+      adapter_sha256: da196a1ef094f1708f6a8d2254ac12b0449f9c969e5d3c74ba74320df5fe085f
+    deviations: *kseries_leak
+  kseries-k6-p2-r16-2ep:
+    role: sft
+    model: google/gemma-4-E2B-it
+    adapter: $KSERIES_CKPTS/kseries-k6-p2-r16-2ep/model
+    chat: auto
+    dtype: bfloat16
+    batch_size: 16
+    description: NeMo LoRA r=16 on Gemma-4-E2B-it, K6 P2, 2 epochs (2,116 updates, NVIDIA LR schedule), step 2115.
+    training: {framework: NeMo AutoModel, mixture: K6 P2, rank: 16, updates: 2116, lr_schedule: nvidia, tokens: 62697980}
+    deviations: *kseries_leak
+  kseries-k10-p2-r32-2ep:
+    role: sft
+    model: google/gemma-4-E2B-it
+    adapter: $KSERIES_CKPTS/kseries-k10-p2-r32-2ep/model
+    chat: auto
+    dtype: bfloat16
+    batch_size: 16
+    description: NeMo LoRA r=32 on Gemma-4-E2B-it, K10 P2, 2 epochs (2,116 updates, original LR schedule), step 2115.
+    training: {framework: NeMo AutoModel, mixture: K10 P2, rank: 32, updates: 2116, lr_schedule: original, tokens: 62698624}
+    deviations: *kseries_leak
+  kseries-k10-p2-r16-2ep:
+    role: sft
+    model: google/gemma-4-E2B-it
+    adapter: $KSERIES_CKPTS/kseries-k10-p2-r16-2ep/model
+    chat: auto
+    dtype: bfloat16
+    batch_size: 16
+    description: NeMo LoRA r=16 on Gemma-4-E2B-it, K10 P2, 2 epochs (2,116 updates, NVIDIA LR schedule), step 2115.
+    training: {framework: NeMo AutoModel, mixture: K10 P2, rank: 16, updates: 2116, lr_schedule: nvidia, tokens: 62698624}
+    deviations: *kseries_leak
+  kseries-k14-p3-r16-2ep:
+    role: sft
+    model: google/gemma-4-E2B-it
+    adapter: $KSERIES_CKPTS/kseries-k14-p3-r16-2ep/model
+    chat: auto
+    dtype: bfloat16
+    batch_size: 16
+    description: NeMo LoRA r=16 on Gemma-4-E2B-it, K14 P3, 2 epochs (2,110 updates, NVIDIA LR schedule), step 2109.
+    training: {framework: NeMo AutoModel, mixture: K14 P3, rank: 16, updates: 2110, lr_schedule: nvidia, tokens: 62707124}
+    deviations: *kseries_leak
+  kseries-k10-p4-r16:
+    role: sft
+    model: google/gemma-4-E2B-it
+    adapter: $KSERIES_CKPTS/kseries-k10-p4-r16/model
+    chat: auto
+    dtype: bfloat16
+    batch_size: 16
+    description: NeMo LoRA r=16 on Gemma-4-E2B-it, K10 P4 (5M tokens per language per epoch), 3,362 updates, step 3361.
+    training: {framework: NeMo AutoModel, mixture: K10 P4, rank: 16, updates: 3362, tokens: 100000000}
+    deviations: *kseries_leak
+  kseries-k14-p4-r16:
+    role: sft
+    model: google/gemma-4-E2B-it
+    adapter: $KSERIES_CKPTS/kseries-k14-p4-r16/model
+    chat: auto
+    dtype: bfloat16
+    batch_size: 16
+    description: NeMo LoRA r=16 on Gemma-4-E2B-it, K14 P4 (5M tokens per language per epoch), 4,708 updates, step 4707.
+    training: {framework: NeMo AutoModel, mixture: K14 P4, rank: 16, updates: 4708, tokens: 140000000}
+    deviations: *kseries_leak
+  kseries-k10-p2-nested50m-r16:
+    role: sft
+    model: google/gemma-4-E2B-it
+    adapter: $KSERIES_CKPTS/kseries-k10-p2-nested50m-r16/model
+    chat: auto
+    dtype: bfloat16
+    batch_size: 16
+    description: NeMo LoRA r=16 on Gemma-4-E2B-it, nested K10 P2 50M, 2 epochs, final step 3373 (completion unverified).
+    training: {framework: NeMo AutoModel, mixture: K10 P2 nested 50M, rank: 16, final_step: 3373, run: p2-nested-50m-r16-2ep-nvidia-lr-v1}
+    deviations: *kseries_leak
+  # Top-40 Gold: the same run as afirka-sft above, by path on the other VM. s5999 = lowest validation loss.
+  kseries-top40-gold-s6499:
+    role: sft
+    model: google/gemma-4-E2B-it
+    adapter: $KSERIES_CKPTS/kseries-top40-gold-s6499/model
+    chat: auto
+    dtype: bfloat16
+    batch_size: 16
+    description: AfriGemma Top-40 Gold NeMo LoRA r=16 on Gemma-4-E2B-it, epoch_3_step_6499 (latest archived; same weights as afirka-sft).
+  kseries-top40-gold-s5999:
+    role: sft
+    model: google/gemma-4-E2B-it
+    adapter: $KSERIES_CKPTS/kseries-top40-gold-s5999/model
+    chat: auto
+    dtype: bfloat16
+    batch_size: 16
+    description: AfriGemma Top-40 Gold NeMo LoRA r=16 on Gemma-4-E2B-it, epoch_2_step_5999 (lowest validation loss).

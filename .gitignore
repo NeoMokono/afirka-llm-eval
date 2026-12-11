@@ -17,3 +17,6 @@ results/*
 *.bin
 *.gguf
 *.pt
+
+# Queue logs from scripts/run_kseries.sh
+logs/
