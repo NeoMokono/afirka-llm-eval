@@ -91,7 +91,7 @@ All times are SAST.
 
 ## Caveats
 
-- **Stop-token bug, fixed and rerun.** Until 12:43 SAST on 9 Dec, the eval harness did not stop SFT'd Qwen-family models at `<|im_end|>`. All affected generation runs were rerun on the fixed harness. For Qwen3.5-4B-Base, the reruns matched the earlier rescored numbers exactly. The fix is in afirka-llm-eval but not committed yet.
+- **Stop-token bug, fixed and rerun.** Until 12:43 SAST on 9 Dec, the eval harness did not stop SFT'd Qwen-family models at `<|im_end|>`. All affected generation runs were rerun on the fixed harness. For Qwen3.5-4B-Base, the reruns matched the earlier rescored numbers exactly. The fix is committed in afirka-llm-eval (`4be91b5`).
 - **Repetition loops on FLORES en→x.** Under greedy decoding, the models often repeat a phrase until they reach the token limit, and the scores include these loops. SFT raises the loop rate for Gemma (table above) but not for Qwen. The AfriqueQwen models loop on 1–9% of outputs.
 - **AfriqueQwen3.5-4B-Instruct-v2 is a reference, not a baseline.** It is the AfriqueQwen team's own instruct model (on the Hub, the v2 id redirects to v1), not our starting checkpoint.
 - **Gemma4-E2B balanced, INJONGO slots 22.9 vs 50.0 for human.** This is not a format failure: both adapters answer in the slot format. The balanced adapter more often predicts the wrong slot type, for example HOTEL_NAME for a time. The cause is not yet traced.
@@ -103,5 +103,4 @@ All times are SAST.
 1. Fix the maths regression: raise the maths share of the mix and check AfriMGSM again.
 2. Look into the Gemma en→x loops: test a repetition penalty at eval time, and check the training targets for repeated text.
 3. Trace the Gemma4-E2B balanced slot-type errors.
-4. Commit the harness fix and the new model configs in afirka-llm-eval.
-5. To close question 7 for all models, add untuned runs of Gemma4-E2B, AfriqueQwen3.5-4B and AfriqueQwen3.5-4B-50Langs with the same chat prompt.
+4. Close question 7 for all models: untuned runs of Gemma4-E2B, AfriqueQwen3.5-4B and AfriqueQwen3.5-4B-50Langs, with the same chat prompt, started at 20:59 SAST on 13 Dec and are running.
