@@ -4,20 +4,20 @@ title: Afirka-SFT status update, 10 Dec 2026
 
 # Afirka-SFT status update, 10 Dec 2026
 
-Started 10 December 2026 · final SFT results 11 December 2026 · untuned base-model checks updated 14 December 2026, 12:20 SAST
+Started 10 December 2026 · final SFT results 11 December 2026 · all untuned baselines complete, 26 December 2026, 17:15 SAST
 
 ## Summary
 
-All runs are finished: 14 SFT adapters (7 models × 2 mixes) and 4 untuned baselines, all evaluated on the same harness. The last job ended at 00:08 SAST on 11 Dec. Every generation score is now clean, because the runs affected by the stop-token bug were rerun on the fixed harness.
+All runs are finished: 14 SFT adapters (7 models × 2 mixes) and 11 untuned baselines, all evaluated on the same harness. The last job ended at 18:18 SAST on 14 Dec. Every generation score is now clean, because the runs affected by the stop-token bug were rerun on the fixed harness.
 
 - **Best model:** AfriqueQwen3.5-4B-50Langs + SFT is the best SFT model on every benchmark. It averages 68 on the four general benchmarks, against 56–57 for Qwen3.5-4B and Gemma4-E4B-it. The untuned AfriqueQwen3.5-4B-Instruct-v2 still beats it on AfriMGSM (41.6 vs 35.3 / 40.3).
-- **What SFT adds:** 2.5–7 points on the four-benchmark average and 15–43 points on INJONGO intent, which is in-domain. It costs maths: AfriMGSM drops 4–9 points in every model we can compare. The upper end of the average gain comes from Qwen3.5-4B-Base, whose untuned run used a chat prompt and is being rechecked with plain prompts.
+- **What SFT adds**, measured against each model's own untuned start: 2.5–6 points on the four-benchmark average for instruct models, and 5–21 points for base models (5 for Qwen3.5-4B-Base, 9 for AfriqueQwen3.5-4B, 18–19 for Gemma4-E2B, 20–21 for 50Langs). INJONGO intent gains 15–43 points, but that test is in-domain. Maths drops 4–9 points against the instruct models only, and is unchanged against the base models.
 - **Gemma translation regresses:** after SFT, Gemma FLORES en→x drops 3.5–7 points, and the share of outputs stuck in repetition loops roughly doubles.
 - **Human vs balanced mix:** no meaningful difference. The human mix's INJONGO lead comes from it holding twice the INJONGO training data.
 
 ## Questions the experiments answer
 
-Six of the seven questions are answered. Question 7 is answered for the four models that have an untuned baseline. Averages are over AfriMMLU, AfriXNLI, Belebele and SIB-200, given as human mix / balanced mix.
+All seven questions are answered. Averages are over AfriMMLU, AfriXNLI, Belebele and SIB-200, given as human mix / balanced mix.
 
 | # | Question | Comparison | Status | Answer |
 | --- | --- | --- | --- | --- |
@@ -27,20 +27,27 @@ Six of the seven questions are answered. Question 7 is answered for the four mod
 | 4 | Does covering more languages in continued pretraining help? | AfriqueQwen3.5-4B-50Langs vs AfriqueQwen3.5-4B | Answered | Yes. The average is 3.5 points higher, FLORES en→x 3–4 points and FLORES x→en 2 points, and 50Langs is ahead on every benchmark. |
 | 5 | Should SFT start from the base or the instruct checkpoint? | Gemma4-E2B vs Gemma4-E2B-it; Qwen3.5-4B-Base vs Qwen3.5-4B | Answered | For classification it makes no difference: the pairs end within 0.2 points (Gemma) and 1.3 points (Qwen) of each other. For Gemma4-E2B translation, start from the base: it is 6 points higher on FLORES x→en and 4 points higher on en→x. Qwen is equal on generation. |
 | 6 | How much does model size matter within Gemma 4? | Gemma4-E4B-it vs Gemma4-E2B-it | Answered | A lot. E4B-it is 8–9 points higher on classification, 9–11 on AfriMGSM, 6 on FLORES x→en and 4–5 on en→x. |
-| 7 | How much does SFT add over the untuned model? | Each SFT'd model vs the same model untuned, same harness and prompt | Answered for 4 of 7 | Classification and INJONGO improve, but AfriMGSM falls in all three models we can measure, and Gemma translation falls. Details in the next section. For Gemma4-E2B, AfriqueQwen3.5-4B and 50Langs, untuned runs with chat prompts were not a fair comparison; plain-prompt runs are in progress. |
+| 7 | How much does SFT add over the untuned model? | Each SFT'd model vs the same model untuned, same harness. Instruct models prompted with the chat format, base models with plain text | Answered | Classification improves in every model, by 2.5–6 points for instruct models and 5–21 for base models. Translation improves strongly for base models (FLORES x→en +10 to +26) and falls for Gemma instruct models. AfriMGSM falls 4–9 points against instruct models but is unchanged against base models (−2 to +3). Details in the next section. |
 
 ## What SFT changes
 
-Change from the untuned model to the SFT'd one, in points, human mix / balanced mix. The loop rate is the share of FLORES en→x outputs that repeat a 3-word phrase 5 or more times.
+Change from the untuned model to the SFT'd one, in points, human mix / balanced mix. Instruct models are compared with their chat-prompt untuned run, and base models with their plain-prompt untuned run (see the next section). The loop rate is the share of FLORES en→x outputs that repeat a 3-word phrase 5 or more times.
 
 | Model | 4-benchmark average | INJONGO intent | INJONGO slots | AfriMGSM | FLORES x→en | FLORES en→x | en→x loop rate |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| *Instruct models* | | | | | | | |
 | Gemma4-E2B-it | +2.5 / +4.2 | +20.6 / +14.8 | +13.2 / +9.9 | −5.2 / −5.2 | −1.1 / −1.4 | −5.5 / −6.7 | 21% → 47% / 53% |
 | Gemma4-E4B-it | +4.4 / +4.5 | +25.0 / +20.6 | +16.3 / +10.2 | −6.8 / −8.6 | +0.4 / +0.2 | −3.5 / −5.4 | 20% → 31% / 38% |
 | Qwen3.5-4B | +5.1 / +5.9 | +31.7 / +25.7 | +23.7 / +19.7 | −4.9 / −3.7 | +2.1 / +2.0 | +0.7 / −0.8 | 33% → 33% / 39% |
-| Qwen3.5-4B-Base | +6.6 / +6.9 | +43.1 / +37.0 | not run | not run | +3.0 / +2.7 | +2.7 / +0.9 | 37% → 34% / 42% |
+| *Base models* | | | | | | | |
+| Qwen3.5-4B-Base | +4.9 / +5.3 | +37.2 / +31.1 | +17.5 / +14.5 | −0.1 / +1.9 | +14.0 / +13.7 | +5.2 / +3.4 | 33% → 34% / 42% |
+| AfriqueQwen3.5-4B | +8.9 / +9.5 | +37.5 / +34.7 | +29.2 / +23.8 | +3.2 / +2.4 | +26.2 / +26.4 | +17.8 / +17.2 | 72% → 6% / 9% |
+| Gemma4-E2B | +18.0 / +19.4 | +23.2 / +14.1 | +33.4 / +6.2 | +3.2 / +1.4 | +10.2 / +9.8 | +5.9 / +4.7 | 36% → 30% / 35% |
+| AfriqueQwen3.5-4B-50Langs | +20.2 / +20.8 | +22.5 / +20.3 | +27.1 / +22.4 | −1.7 / +3.3 | +25.5 / +25.7 | +20.0 / +19.8 | 68% → 1% / 1% |
 
-The likely cause of the maths drop is how little maths the mixes contain: about 3,000–4,000 tokens per priority language in the human mix. For AfriqueQwen3.5-4B there is no untuned run of the same checkpoint. The nearest reference is the AfriqueQwen team's own instruct model, AfriqueQwen3.5-4B-Instruct-v2. Our SFT beats it on classification (64.7 / 65.2 vs 60.1 average) and INJONGO slots (61.0 / 55.7 vs 31.1). It ties on FLORES en→x and loses on AfriMGSM (34.9 / 34.1 vs 41.6).
+The maths drop appears only against the instruct models. They had their own maths post-training, and our mixes hold very little maths to replace it: about 3,000–4,000 tokens per priority language in the human mix. The base models had no such training to lose. The Gemma translation drop and the rise in loops also appear only in the instruct models.
+
+The untuned AfriqueQwen3.5-4B base is the same checkpoint we trained from. A second reference is the AfriqueQwen team's own instruct model, AfriqueQwen3.5-4B-Instruct-v2. Our SFT beats it on classification (64.7 / 65.2 vs 60.1 average) and INJONGO slots (61.0 / 55.7 vs 31.1). It ties on FLORES en→x and loses on AfriMGSM (34.9 / 34.1 vs 41.6).
 
 ## How untuned base models are prompted
 
@@ -76,15 +83,16 @@ Answer:
 
 On this question, untuned Gemma4-E2B puts 5% of its probability on A–D with the chat prompt and 67% with the plain one. The SFT'd model puts over 99% on them.
 
-Average of the four classification benchmarks for the untuned models run with chat prompts (**not a fair SFT baseline**):
+Average of the four classification benchmarks for the untuned base models under each prompt:
 
-| Model | Untuned, chat prompt | SFT, human / balanced |
-| --- | ---: | ---: |
-| Gemma4-E2B | 23.0 | 47.3 / 48.7 |
-| AfriqueQwen3.5-4B | 42.1 | 64.7 / 65.2 |
-| AfriqueQwen3.5-4B-50Langs | 47.3 | 68.1 / 68.7 |
+| Model | Untuned, chat prompt | Untuned, plain prompt | SFT, human / balanced |
+| --- | ---: | ---: | ---: |
+| Gemma4-E2B | 23.0 | 29.3 | 47.3 / 48.7 |
+| Qwen3.5-4B-Base | 50.1 | 51.8 | 56.7 / 57.0 |
+| AfriqueQwen3.5-4B | 42.1 | 55.7 | 64.7 / 65.2 |
+| AfriqueQwen3.5-4B-50Langs | 47.3 | 47.9 | 68.1 / 68.7 |
 
-Plain-prompt runs of these three and of Qwen3.5-4B-Base started on 14 Dec at 12:11 SAST and are in progress. Even with plain prompts, these are zero-shot runs: no worked examples are given, so base models may still score low on generation tasks.
+The SFT gains in this page for base models are measured against the plain-prompt column. Plain prompts are still zero-shot: no worked examples are given, so base models score low on generation, and untuned Gemma4-E2B answers "neutral" to every AfriXNLI question.
 
 ## Model and mix at a glance
 
@@ -96,7 +104,7 @@ Every SFT'd model except the two Gemma4-E2B variants beats the untuned Qwen3.5-4
 
 ## Results by benchmark
 
-Scores are on 14 African languages (afirka-llm-eval, `full-coverage-14`), 0–100, higher is better. Classification uses the full test sets. Generation uses the same 100 seeded items per language. SFT rows are sorted by the four-benchmark average, and the untuned baselines (in italics) follow.
+Scores are on 14 African languages (afirka-llm-eval, `full-coverage-14`), 0–100, higher is better. Classification uses the full test sets. Generation uses the same 100 seeded items per language. SFT rows are sorted by the four-benchmark average, and the untuned baselines (in italics) follow. The chat-prompt rows for base models are kept for reference but are not fair baselines.
 
 | Model | Mix | AfriMMLU | AfriXNLI | Belebele | SIB-200 | INJONGO intent | FLORES x→en | FLORES en→x | AfriMGSM | INJONGO slots |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -114,11 +122,18 @@ Scores are on 14 African languages (afirka-llm-eval, `full-coverage-14`), 0–10
 | Gemma4-E2B-it | balanced | 37.1 | 53.5 | 40.1 | 64.5 | 44.6 | 34.2 | 16.3 | 9.5 | 40.7 |
 | Gemma4-E2B | human | 33.0 | 49.6 | 39.2 | 67.5 | 52.6 | 40.5 | 21.9 | 8.7 | 50.0 |
 | Gemma4-E2B | balanced | 33.6 | 53.4 | 38.6 | 69.2 | 43.5 | 40.1 | 20.7 | 6.9 | 22.9 |
+| *AfriqueQwen3.5-4B-50Langs, untuned, plain prompt* | *none* | *45.3* | *42.3* | *52.0* | *52.1* | *61.4* | *26.5* | *21.8* | *37.0* | *33.9* |
+| *AfriqueQwen3.5-4B, untuned, plain prompt* | *none* | *45.0* | *50.8* | *56.4* | *70.6* | *41.6* | *23.4* | *20.6* | *31.6* | *31.8* |
+| *Qwen3.5-4B-Base, untuned, plain prompt* | *none* | *44.6* | *51.7* | *47.5* | *63.4* | *30.1* | *26.9* | *13.8* | *20.7* | *32.9* |
+| *Gemma4-E2B, untuned, plain prompt* | *none* | *31.1* | *33.4* | *27.7* | *25.0* | *29.3* | *30.3* | *16.0* | *5.5* | *16.6* |
 | *AfriqueQwen3.5-4B-Instruct-v2, untuned* | *none* | *47.7* | *57.3* | *60.5* | *74.9* | *64.6* | *46.9* | *38.1* | *41.6* | *31.1* |
 | *Gemma4-E4B-it, untuned* | *none* | *41.3* | *51.8* | *47.2* | *67.6* | *38.8* | *39.9* | *26.0* | *27.4* | *38.0* |
 | *Qwen3.5-4B, untuned* | *none* | *42.2* | *44.5* | *47.2* | *67.3* | *35.0* | *38.3* | *18.7* | *26.1* | *29.8* |
-| *Qwen3.5-4B-Base, untuned (same chat prompt)* | *none* | *40.5* | *50.9* | *47.7* | *61.2* | *24.2* | *37.9* | *16.3* | *not run* | *not run* |
+| *Qwen3.5-4B-Base, untuned, chat prompt* | *none* | *40.5* | *50.9* | *47.7* | *61.2* | *24.2* | *37.9* | *16.3* | *not run* | *not run* |
 | *Gemma4-E2B-it, untuned* | *none* | *34.7* | *47.7* | *37.7* | *58.3* | *29.8* | *35.6* | *23.0* | *14.7* | *30.8* |
+| *AfriqueQwen3.5-4B-50Langs, untuned, chat prompt* | *none* | *37.7* | *49.7* | *51.6* | *50.3* | *38.7* | *19.9* | *21.4* | *27.9* | *5.0* |
+| *AfriqueQwen3.5-4B, untuned, chat prompt* | *none* | *38.1* | *37.7* | *46.6* | *46.1* | *1.1* | *18.5* | *19.3* | *25.3* | *0.2* |
+| *Gemma4-E2B, untuned, chat prompt* | *none* | *20.6* | *33.4* | *22.9* | *15.0* | *0.0* | *10.8* | *6.6* | *0.0* | *0.0* |
 
 Metrics: accuracy for classification, chrF++ for FLORES, exact match for AfriMGSM, slot F1 for INJONGO slots.
 
@@ -131,20 +146,22 @@ All times are SAST.
 | 14 adapters trained (7 models × 2 mixes) | 00:47 on 9 Dec to 12:10 on 10 Dec |
 | Adapter evals (classification and generation) | finished 15:48 on 10 Dec |
 | Generation reruns on the fixed harness (Qwen3.5-4B-Base, AfriqueQwen3.5-4B) | 15:48 to 19:52 on 10 Dec |
-| Four untuned baselines | 19:52 on 10 Dec to 00:08 on 11 Dec |
+| Four untuned instruct-model baselines | 19:52 on 10 Dec to 00:08 on 11 Dec |
+| Untuned base models with chat prompts (Gemma4-E2B, AfriqueQwen3.5-4B, 50Langs) | 20:59 on 13 Dec to 03:11 on 14 Dec |
+| Untuned base models with plain prompts (those three and Qwen3.5-4B-Base) | 12:11 to 18:18 on 14 Dec |
 
 ## Caveats
 
 - **Stop-token bug, fixed and rerun.** Until 12:43 SAST on 9 Dec, the eval harness did not stop SFT'd Qwen-family models at `<|im_end|>`. All affected generation runs were rerun on the fixed harness. For Qwen3.5-4B-Base, the reruns matched the earlier rescored numbers exactly. The fix is committed in afirka-llm-eval (`4be91b5`).
-- **Repetition loops on FLORES en→x.** Under greedy decoding, the models often repeat a phrase until they reach the token limit, and the scores include these loops. SFT raises the loop rate for Gemma (table above) but not for Qwen. The AfriqueQwen models loop on 1–9% of outputs.
+- **Repetition loops on FLORES en→x.** Under greedy decoding, the models often repeat a phrase until they reach the token limit, and the scores include these loops. SFT raises the loop rate for the Gemma instruct models but not for Qwen. The untuned AfriqueQwen base models loop on about 70% of outputs under plain prompts, and SFT cuts that to 1–9%.
 - **AfriqueQwen3.5-4B-Instruct-v2 is a reference, not a baseline.** It is the AfriqueQwen team's own instruct model (on the Hub, the v2 id redirects to v1), not our starting checkpoint.
 - **Gemma4-E2B balanced, INJONGO slots 22.9 vs 50.0 for human.** This is not a format failure: both adapters answer in the slot format. The balanced adapter more often predicts the wrong slot type, for example HOTEL_NAME for a time. The cause is not yet traced.
+- **Untuned base models are zero-shot.** They get no worked examples, so their scores are low, and part of the SFT gain for base models is the model learning to follow instructions at all.
 - **Single seed:** about ±1 point of noise on classification. Generation uses 100 items per language.
 - **Not comparable:** the 3 Dec zero-shot baselines (different harness, no chat template, few-shot prompts). Validation loss across mixes or tokenizers isn't comparable either.
 
 ## Next steps
 
-1. Fix the maths regression: raise the maths share of the mix and check AfriMGSM again.
-2. Look into the Gemma en→x loops: test a repetition penalty at eval time, and check the training targets for repeated text.
+1. Fix the maths regression against the instruct models: raise the maths share of the mix and check AfriMGSM again.
+2. Look into the Gemma instruct-model en→x loops: test a repetition penalty at eval time, and check the training targets for repeated text.
 3. Trace the Gemma4-E2B balanced slot-type errors.
-4. Close question 7 for all models with the plain-prompt untuned runs (in progress), then restate the SFT gains from them.
