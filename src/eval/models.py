@@ -57,7 +57,7 @@ class ModelAdapter(Protocol):
 MODEL_KEYS = {
     "type", "model", "revision", "adapter", "merge_adapter", "chat", "system_prompt",
     "chat_template_kwargs", "dtype", "batch_size", "max_length", "role", "description",
-    "training", "deviations", "license", "languages_note", "trust_remote_code",
+    "training", "deviations", "license", "languages_note", "trust_remote_code", "tokenizer",
     "seed", "skill",  # mock only
 }
 
@@ -154,7 +154,10 @@ class HFModel:
 
         # The tokenizer/chat template saved next to an adapter is what it was trained with.
         adapter_dir = Path(os.path.expandvars(os.path.expanduser(spec["adapter"]))) if spec.get("adapter") else None
-        if adapter_dir and (adapter_dir / "tokenizer.json").exists():
+        if spec.get("tokenizer"):
+            # Override, e.g. to give an untuned model the chat template its SFT'd version uses.
+            tok_source, tok_rev = os.path.expandvars(os.path.expanduser(spec["tokenizer"])), None
+        elif adapter_dir and (adapter_dir / "tokenizer.json").exists():
             tok_source, tok_rev = str(adapter_dir), None
         else:
             tok_source, tok_rev = source, revision

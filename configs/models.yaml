@@ -455,6 +455,65 @@ models:
     dtype: bfloat16
     batch_size: 16
     description: checkpoint-528 of human_50m--qwen35-4b-base (80% of the 1-epoch run).
+  # untuned references with the chat template saved with the SFT adapter (-chat) or plain-text prompts (-raw)
+  gemma-4-e2b-chat:
+    role: base
+    model: google/gemma-4-E2B
+    tokenizer: ~/_outputs/afri-sft/human_50m--gemma4-e2b/adapter_eval
+    chat: true
+    dtype: bfloat16
+    batch_size: 16
+    description: Untuned gemma-4-E2B with the chat template saved with its SFT adapter; the pre-SFT reference for afri-sft-*-gemma4-e2b.
+  afriqueqwen3.5-4b-chat:
+    role: base
+    model: McGill-NLP/AfriqueQwen3.5-4B
+    tokenizer: ~/_outputs/afri-sft/human_50m--afriqueqwen35-4b/adapter_eval
+    chat: true
+    chat_template_kwargs: {enable_thinking: false}
+    dtype: bfloat16
+    batch_size: 16
+    description: Untuned AfriqueQwen3.5-4B with the chat template saved with its SFT adapter; the pre-SFT reference for afri-sft-*-afriqueqwen35-4b.
+  afriqueqwen3.5-4b-50langs-chat:
+    role: base
+    model: McGill-NLP/AfriqueQwen3.5-4B-50Langs
+    tokenizer: ~/_outputs/afri-sft/human_50m--afriqueqwen35-4b-50langs/adapter_eval
+    chat: true
+    chat_template_kwargs: {enable_thinking: false}
+    dtype: bfloat16
+    batch_size: 16
+    description: Untuned AfriqueQwen3.5-4B-50Langs with the chat template saved with its SFT adapter; the pre-SFT reference for afri-sft-*-afriqueqwen35-4b-50langs.
+  gemma-4-e2b-raw:
+    role: base
+    model: google/gemma-4-E2B
+    tokenizer: ~/_outputs/afri-sft/human_50m--gemma4-e2b/adapter_eval
+    chat: false
+    dtype: bfloat16
+    batch_size: 16
+    description: Untuned gemma-4-E2B with plain-text prompts (no chat template), the way a base model is meant to be prompted.
+  qwen3.5-4b-base-raw:
+    role: base
+    model: Qwen/Qwen3.5-4B-Base
+    tokenizer: ~/_outputs/afri-sft/human_50m--qwen35-4b-base/adapter_eval
+    chat: false
+    dtype: bfloat16
+    batch_size: 16
+    description: Untuned Qwen3.5-4B-Base with plain-text prompts (no chat template), the way a base model is meant to be prompted.
+  afriqueqwen3.5-4b-raw:
+    role: base
+    model: McGill-NLP/AfriqueQwen3.5-4B
+    tokenizer: ~/_outputs/afri-sft/human_50m--afriqueqwen35-4b/adapter_eval
+    chat: false
+    dtype: bfloat16
+    batch_size: 16
+    description: Untuned AfriqueQwen3.5-4B with plain-text prompts (no chat template), the way a base model is meant to be prompted.
+  afriqueqwen3.5-4b-50langs-raw:
+    role: base
+    model: McGill-NLP/AfriqueQwen3.5-4B-50Langs
+    tokenizer: ~/_outputs/afri-sft/human_50m--afriqueqwen35-4b-50langs/adapter_eval
+    chat: false
+    dtype: bfloat16
+    batch_size: 16
+    description: Untuned AfriqueQwen3.5-4B-50Langs with plain-text prompts (no chat template), the way a base model is meant to be prompted.
   # untuned Qwen3.5-4B-Base under the SAME protocol as the afri-sft-* entries (chat template, zero-shot)
   qwen3.5-4b-base-chat:
     role: base
